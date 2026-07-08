@@ -35,6 +35,11 @@ function ImagePlane({ src, index, total, zSpacing, scrollRef, falloff }) {
     const fadeNear = THREE.MathUtils.smoothstep(distance, near, near * 2);
     const opacity = THREE.MathUtils.clamp(fadeFar * fadeNear, 0, 1);
 
+    // Shrink mesh as it gets closer than `near` — cancels perspective zoom
+    // so planes never visually grow beyond their apparent size at the near threshold
+    const scale = distance < near ? THREE.MathUtils.clamp(distance / near, 0, 1) : 1;
+    meshRef.current.scale.set(scale, scale, 1);
+
     matRef.current.opacity = opacity;
     meshRef.current.visible = opacity > 0.01;
   });
@@ -83,17 +88,23 @@ export default function InfiniteGallery({
   const scrollRef = useRef(0);
   const autoplayRef = useRef(true);
   const idleTimer = useRef(null);
+  // Track last scroll position to detect resume — avoids cold snap
+  const lastScrollRef = useRef(0);
 
   const registerInteraction = useCallback(() => {
     autoplayRef.current = false;
     clearTimeout(idleTimer.current);
     idleTimer.current = setTimeout(() => {
+      // Resume from current position at same speed — no cold snap
+      lastScrollRef.current = scrollRef.current;
       autoplayRef.current = true;
     }, IDLE_TIMEOUT_MS);
   }, []);
 
   useEffect(() => {
     const handleWheel = (e) => {
+      // Ignore zero-delta events (passive fires on page load in some browsers)
+      if (e.deltaY === 0) return;
       scrollRef.current += e.deltaY * 0.01 * speed;
       registerInteraction();
     };
@@ -113,6 +124,8 @@ export default function InfiniteGallery({
     const handleTouchStart = (e) => { touchStartY = e.touches[0].clientY; };
     const handleTouchMove = (e) => {
       const dy = touchStartY - e.touches[0].clientY;
+      // Ignore sub-pixel touch noise
+      if (Math.abs(dy) < 1) return;
       scrollRef.current += dy * 0.02 * speed;
       touchStartY = e.touches[0].clientY;
       registerInteraction();
@@ -123,7 +136,9 @@ export default function InfiniteGallery({
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
     window.addEventListener("touchmove", handleTouchMove, { passive: true });
 
-    idleTimer.current = setTimeout(() => { autoplayRef.current = true; }, IDLE_TIMEOUT_MS);
+    // Don't start the idle timer here — autoplay begins immediately on mount
+    // (avoids StrictMode double-invoke restarting the countdown)
+    autoplayRef.current = true;
 
     return () => {
       window.removeEventListener("wheel", handleWheel);
@@ -132,7 +147,9 @@ export default function InfiniteGallery({
       window.removeEventListener("touchmove", handleTouchMove);
       clearTimeout(idleTimer.current);
     };
-  }, [speed, zSpacing, registerInteraction]);
+  // Only re-run if speed or zSpacing changes — not registerInteraction (stable ref)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speed, zSpacing]);
 
   const activeImages =
     visibleCount && images.length > visibleCount
