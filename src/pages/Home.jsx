@@ -120,6 +120,7 @@ export default function Home() {
               <a href="/shop" className="hover:text-black transition-colors">Shop</a>
               <a href="/about" className="hover:text-black transition-colors">About</a>
               <a href="/care" className="hover:text-black transition-colors">Care Guide</a>
+              <a href="/benefits" className="hover:text-black transition-colors">Benefits</a>
             </div>
             <div className="flex flex-col gap-3">
               <p className="text-xs uppercase tracking-widest text-black/30 mb-1">Follow</p>
