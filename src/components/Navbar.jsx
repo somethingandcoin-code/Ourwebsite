@@ -42,20 +42,20 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Floating rounded nav */}
-      <div className="sticky top-0 z-50 px-3 sm:px-5 pt-3">
+      {/* Floating nav — aligned to the page content grid */}
+      <div className="sticky top-0 z-50 pt-3">
         <header
-          className={`max-w-6xl mx-auto rounded-full transition duration-500 ease-spring ${
+          className={`max-w-7xl mx-auto rounded-4xl transition duration-500 ease-spring ${
             scrolled
               ? "glass shadow-float ring-1 ring-black/[0.06]"
               : "bg-cream/70 backdrop-blur-md shadow-soft ring-1 ring-black/[0.04]"
           }`}
         >
-          <div className="h-14 pl-2 pr-2 flex items-center justify-between gap-2">
+          <div className="h-14 px-6 md:px-10 flex items-center justify-between gap-2">
             {/* Logo */}
             <Link
               to="/"
-              className="flex items-center gap-2 shrink-0 pl-1 pr-2 group"
+              className="flex items-center gap-2 shrink-0 group"
               aria-label="Something & Co — home"
             >
               <img
@@ -128,7 +128,7 @@ export default function Navbar() {
 
         {/* Mobile sheet */}
         <div
-          className={`md:hidden max-w-6xl mx-auto overflow-hidden transition-[max-height,opacity,margin] duration-500 ease-spring ${
+          className={`md:hidden max-w-7xl mx-auto px-3 overflow-hidden transition-[max-height,opacity,margin] duration-500 ease-spring ${
             menuOpen ? "max-h-96 opacity-100 mt-2" : "max-h-0 opacity-0 mt-0"
           }`}
         >
