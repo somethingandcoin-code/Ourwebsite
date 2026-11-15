@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Footer from "../components/Footer.jsx";
 
 const steps = [
   {
@@ -65,13 +66,15 @@ const checklist = [
 
 export default function Care() {
   return (
-    <div className="min-h-screen bg-[#F7F5F0]">
+    <div className="min-h-screen bg-cream">
       {/* Hero */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 pt-20 pb-12">
-        <p className="text-xs uppercase tracking-[0.25em] text-black/40 mb-6">Plant care</p>
+      <section className="mesh-cream border-b border-black/8">
+       <div className="max-w-7xl mx-auto px-6 md:px-10 pt-20 pb-12">
+        <p className="text-xs uppercase tracking-[0.25em] text-black/40 mb-6 animate-fade-in">Plant care</p>
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
-          <h1 className="text-5xl md:text-6xl font-semibold tracking-tight text-[#111] leading-[1.05] max-w-2xl">
-            How to take care<br />of your succulents.
+          <h1 className="text-5xl md:text-6xl font-semibold tracking-tight text-ink leading-[1.05] max-w-2xl animate-fade-up">
+            How to take care<br />of your{" "}
+            <span className="font-display italic font-normal text-forest">succulents.</span>
           </h1>
           <div className="max-w-sm">
             <p className="text-base text-black/50 leading-relaxed mb-5">
@@ -85,6 +88,7 @@ export default function Care() {
             </Link>
           </div>
         </div>
+       </div>
       </section>
 
       {/* Visual banner */}
@@ -244,6 +248,8 @@ export default function Care() {
           </Link>
         </div>
       </section>
+
+      <Footer />
     </div>
   );
 }

@@ -1,40 +1,88 @@
-import { createContext, useContext, useMemo, useState, useCallback } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+} from "react";
 
 const CartContext = createContext(null);
 
+const STORAGE_KEY = "sco_cart_v1";
+
+/** Spend this much to unlock complimentary gift wrap + care card. */
+export const FREE_GIFT_THRESHOLD = 1500;
+
+function loadInitial() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export function CartProvider({ children }) {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState(loadInitial);
   const [isOpen, setIsOpen] = useState(false);
+  const [justAdded, setJustAdded] = useState(null);
+  const toastTimer = useRef(null);
+
+  // Persist cart across reloads.
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      /* storage unavailable — ignore */
+    }
+  }, [items]);
 
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
-  const addToCart = useCallback((product, options = {}) => {
-    const color = options.color || product.colors?.[0]?.name || "Default";
-    const key = `${product.id}__${color}`;
-
-    setItems((prev) => {
-      const existing = prev.find((i) => i.key === key);
-      if (existing) {
-        return prev.map((i) =>
-          i.key === key ? { ...i, quantity: i.quantity + 1 } : i
-        );
-      }
-      return [
-        ...prev,
-        {
-          key,
-          id: product.id,
-          name: product.name,
-          price: product.price,
-          image: product.image,
-          color,
-          quantity: 1,
-        },
-      ];
-    });
-    setIsOpen(true);
+  const pingToast = useCallback((payload) => {
+    setJustAdded(payload);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setJustAdded(null), 2600);
   }, []);
+
+  const addToCart = useCallback(
+    (product, options = {}) => {
+      const color = options.color || product.colors?.[0]?.name || "Default";
+      const qty = Math.max(1, options.quantity || 1);
+      const openDrawer = options.openDrawer ?? false;
+      const key = `${product.id}__${color}`;
+
+      setItems((prev) => {
+        const existing = prev.find((i) => i.key === key);
+        if (existing) {
+          return prev.map((i) =>
+            i.key === key ? { ...i, quantity: i.quantity + qty } : i
+          );
+        }
+        return [
+          ...prev,
+          {
+            key,
+            id: product.id,
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            color,
+            quantity: qty,
+          },
+        ];
+      });
+
+      if (openDrawer) setIsOpen(true);
+      pingToast({ name: product.name, image: product.image, color });
+    },
+    [pingToast]
+  );
 
   const removeFromCart = useCallback((key) => {
     setItems((prev) => prev.filter((i) => i.key !== key));
@@ -66,6 +114,7 @@ export function CartProvider({ children }) {
       count,
       subtotal,
       isOpen,
+      justAdded,
       openCart,
       closeCart,
       addToCart,
@@ -78,6 +127,7 @@ export function CartProvider({ children }) {
       count,
       subtotal,
       isOpen,
+      justAdded,
       openCart,
       closeCart,
       addToCart,

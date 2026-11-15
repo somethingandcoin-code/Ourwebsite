@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Footer from "../components/Footer.jsx";
 
 const benefits = [
   {
@@ -71,13 +72,15 @@ const stats = [
 
 export default function Benefits() {
   return (
-    <div className="min-h-screen bg-[#F7F5F0]">
+    <div className="min-h-screen bg-cream">
       {/* Hero */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 pt-20 pb-12">
-        <p className="text-xs uppercase tracking-[0.25em] text-black/40 mb-6">Benefits</p>
+      <section className="mesh-cream border-b border-black/8">
+       <div className="max-w-7xl mx-auto px-6 md:px-10 pt-20 pb-12">
+        <p className="text-xs uppercase tracking-[0.25em] text-black/40 mb-6 animate-fade-in">Benefits</p>
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
-          <h1 className="text-5xl md:text-6xl font-semibold tracking-tight text-[#111] leading-[1.05] max-w-2xl">
-            Why keep succulents<br />at home or office.
+          <h1 className="text-5xl md:text-6xl font-semibold tracking-tight text-ink leading-[1.05] max-w-2xl animate-fade-up">
+            Why keep succulents at{" "}
+            <span className="font-display italic font-normal text-forest">home or office.</span>
           </h1>
           <div className="max-w-sm">
             <p className="text-base text-black/50 leading-relaxed mb-5">
@@ -91,6 +94,7 @@ export default function Benefits() {
             </Link>
           </div>
         </div>
+       </div>
       </section>
 
       {/* Full-bleed atmosphere image */}
@@ -226,6 +230,8 @@ export default function Benefits() {
           </Link>
         </div>
       </section>
+
+      <Footer />
     </div>
   );
 }

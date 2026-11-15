@@ -1,17 +1,28 @@
-import { Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { CartProvider } from "./context/CartContext.jsx";
 import Navbar from "./components/Navbar.jsx";
 import CartDrawer from "./components/CartDrawer.jsx";
+import CartToast from "./components/CartToast.jsx";
 import Home from "./pages/Home.jsx";
 import About from "./pages/About.jsx";
 import Care from "./pages/Care.jsx";
 import Benefits from "./pages/Benefits.jsx";
 import Shop from "./pages/Shop.jsx";
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   return (
     <CartProvider>
-      <div className="min-h-screen w-full bg-[#F7F5F0] font-sans text-[#111]">
+      <div className="grain min-h-screen w-full bg-cream font-sans text-ink antialiased">
+        <ScrollToTop />
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
@@ -21,6 +32,7 @@ export default function App() {
           <Route path="/shop" element={<Shop />} />
         </Routes>
         <CartDrawer />
+        <CartToast />
       </div>
     </CartProvider>
   );

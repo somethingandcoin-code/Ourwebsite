@@ -1,13 +1,18 @@
+import Footer from "../components/Footer.jsx";
+
 export default function About() {
   return (
-    <div className="min-h-screen bg-[#F7F5F0]">
+    <div className="min-h-screen bg-cream">
 
       {/* Hero */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 pt-20 pb-16 border-b border-black/8">
-        <p className="text-xs uppercase tracking-[0.25em] text-black/40 mb-6">Our story</p>
-        <h1 className="text-5xl md:text-6xl font-semibold tracking-tight text-[#111] leading-tight max-w-2xl">
-          Something started<br />with a small plant.
-        </h1>
+      <section className="mesh-cream border-b border-black/8">
+        <div className="max-w-7xl mx-auto px-6 md:px-10 pt-20 pb-16">
+          <p className="text-xs uppercase tracking-[0.25em] text-black/40 mb-6 animate-fade-in">Our story</p>
+          <h1 className="text-5xl md:text-6xl font-semibold tracking-tight text-ink leading-tight max-w-2xl animate-fade-up">
+            Something started with a{" "}
+            <span className="font-display italic font-normal text-forest">small plant.</span>
+          </h1>
+        </div>
       </section>
 
       {/* Story */}
@@ -80,6 +85,7 @@ export default function About() {
         </div>
       </section>
 
+      <Footer />
     </div>
   );
 }
