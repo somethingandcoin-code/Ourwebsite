@@ -126,8 +126,14 @@ export default function Home() {
             className="relative animate-fade-up mx-auto w-full max-w-md lg:max-w-none"
             style={{ animationDelay: "200ms" }}
           >
-            <div className="relative overflow-hidden rounded-6xl shadow-float-lg ring-1 ring-black/5 aspect-[4/5]">
-              <img src="/images/DSC08013.jpg" alt="A Something & Co plant" className="h-full w-full object-cover" />
+            <div className="group relative overflow-hidden rounded-6xl shadow-float-lg ring-1 ring-black/5 aspect-[4/5]">
+              <img
+                src="/images/DSC08013.jpg"
+                alt="A Something & Co plant"
+                className="h-full w-full object-cover transition-transform duration-[1200ms] ease-smooth group-hover:scale-[1.04]"
+              />
+              {/* Soft grounding gradient for chip legibility */}
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-ink/30 via-ink/5 to-transparent" />
 
               {/* Gift-ready badge */}
               <div className="absolute top-4 left-4 flex items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-md px-3 py-1.5 text-xs font-medium text-forest shadow-soft">
