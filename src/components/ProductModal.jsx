@@ -42,7 +42,7 @@ export default function ProductModal({ product, onClose }) {
         onClick={onClose}
       />
 
-      <div className="relative w-full max-w-5xl max-h-[94vh] sm:max-h-[90vh] overflow-y-auto rounded-t-5xl sm:rounded-5xl bg-cream-50 shadow-2xl grid md:grid-cols-2 animate-[scale-in_0.35s_cubic-bezier(0.22,1,0.36,1)_both]">
+      <div className="relative w-full max-w-5xl max-h-[94vh] sm:max-h-[90vh] overflow-y-auto rounded-t-6xl sm:rounded-6xl bg-cream-50 shadow-float-lg grid md:grid-cols-2 animate-[scale-in_0.4s_cubic-bezier(0.22,1,0.36,1)_both]">
         <button
           type="button"
           onClick={onClose}

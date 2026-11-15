@@ -35,13 +35,14 @@ export default function CartDrawer() {
       <button
         type="button"
         aria-label="Close cart"
-        className="absolute inset-0 bg-ink/50 backdrop-blur-[3px] animate-fade-in"
+        className="absolute inset-0 bg-ink/40 backdrop-blur-[3px] animate-fade-in"
         onClick={closeCart}
       />
 
-      <aside className="absolute right-0 top-0 h-full w-full max-w-md bg-cream shadow-2xl flex flex-col animate-slide-in-right">
+      {/* Floating rounded panel */}
+      <aside className="absolute right-0 sm:right-3 top-0 sm:top-3 bottom-0 sm:bottom-3 w-full max-w-md bg-cream-50 sm:rounded-6xl shadow-float-lg overflow-hidden flex flex-col animate-slide-in-right">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-black/8">
+        <div className="flex items-center justify-between px-6 py-5">
           <div>
             <p className="text-xs uppercase tracking-[0.2em] text-black/40">Your bag</p>
             <h2 className="text-xl font-semibold text-ink mt-1">
@@ -51,7 +52,7 @@ export default function CartDrawer() {
           <button
             type="button"
             onClick={closeCart}
-            className="w-9 h-9 rounded-full border border-black/10 flex items-center justify-center hover:bg-black/5 transition-colors"
+            className="w-10 h-10 rounded-full bg-white shadow-soft flex items-center justify-center text-black/50 press hover:text-ink"
             aria-label="Close"
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.5" /></svg>
@@ -60,22 +61,16 @@ export default function CartDrawer() {
 
         {/* Free-gift progress */}
         {items.length > 0 && (
-          <div className="px-6 pt-4">
+          <div className="px-6 pb-1">
             <p className="text-xs text-black/50 mb-2">
               {remaining > 0 ? (
-                <>
-                  Add <span className="font-semibold text-forest">{formatINR(remaining)}</span> more
-                  for complimentary gift wrap &amp; a care card.
-                </>
+                <>Add <span className="font-semibold text-forest">{formatINR(remaining)}</span> more for complimentary gift wrap &amp; a care card.</>
               ) : (
                 <span className="font-medium text-forest">✓ Free gift wrap &amp; care card unlocked!</span>
               )}
             </p>
-            <div className="h-1.5 w-full rounded-full bg-black/8 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-forest transition-all duration-500 ease-spring"
-                style={{ width: `${progress}%` }}
-              />
+            <div className="h-2 w-full rounded-full bg-black/[0.07] overflow-hidden">
+              <div className="h-full rounded-full bg-gradient-to-r from-forest-500 to-forest transition-all duration-700 ease-spring" style={{ width: `${progress}%` }} />
             </div>
           </div>
         )}
@@ -84,48 +79,40 @@ export default function CartDrawer() {
         <div className="flex-1 overflow-y-auto px-6 py-4">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-6">
-              <div className="w-16 h-16 rounded-full bg-forest/[0.06] flex items-center justify-center mb-5">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#002A25" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <div className="w-20 h-20 rounded-full bg-white shadow-soft flex items-center justify-center mb-5">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#002A25" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M6 7h15l-1.4 8.2a2 2 0 01-2 1.8H9a2 2 0 01-2-1.7L5 3H2" />
                 </svg>
               </div>
               <p className="text-black/50 text-sm leading-relaxed max-w-[220px]">
                 Your bag is empty. Browse the collection and add something beautiful.
               </p>
-              <button
-                type="button"
-                onClick={closeCart}
-                className="mt-6 px-5 py-2.5 rounded-full bg-forest text-white text-sm font-medium hover:bg-forest-600 transition-colors"
-              >
+              <button type="button" onClick={closeCart} className="mt-6 px-6 py-3 rounded-full bg-forest text-white text-sm font-medium press hover:bg-forest-600">
                 Continue shopping
               </button>
             </div>
           ) : (
-            <ul className="space-y-5">
+            <ul className="space-y-3">
               {items.map((item) => (
-                <li key={item.key} className="flex gap-4">
-                  <div className="w-20 h-24 rounded-2xl overflow-hidden bg-white shrink-0">
+                <li key={item.key} className="flex gap-4 rounded-4xl bg-white shadow-soft p-3">
+                  <div className="w-20 h-24 rounded-3xl overflow-hidden bg-cream-50 shrink-0">
                     <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                   </div>
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-0 py-0.5 pr-1">
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <p className="font-medium text-ink text-sm">{item.name}</p>
                         <p className="text-xs text-black/40 mt-0.5">{item.color}</p>
                       </div>
-                      <p className="text-sm font-medium text-ink whitespace-nowrap">
-                        {formatINR(item.price * item.quantity)}
-                      </p>
+                      <p className="text-sm font-medium text-ink whitespace-nowrap">{formatINR(item.price * item.quantity)}</p>
                     </div>
                     <div className="mt-3 flex items-center justify-between">
-                      <div className="inline-flex items-center rounded-full border border-black/10 bg-white overflow-hidden">
+                      <div className="inline-flex items-center rounded-full bg-cream-50 overflow-hidden">
                         <button type="button" className="w-8 h-8 text-sm hover:bg-black/5 transition-colors" onClick={() => updateQuantity(item.key, item.quantity - 1)} aria-label="Decrease quantity">−</button>
                         <span className="w-8 text-center text-sm">{item.quantity}</span>
                         <button type="button" className="w-8 h-8 text-sm hover:bg-black/5 transition-colors" onClick={() => updateQuantity(item.key, item.quantity + 1)} aria-label="Increase quantity">+</button>
                       </div>
-                      <button type="button" onClick={() => removeFromCart(item.key)} className="text-xs text-black/40 hover:text-clay transition-colors">
-                        Remove
-                      </button>
+                      <button type="button" onClick={() => removeFromCart(item.key)} className="text-xs text-black/40 hover:text-clay transition-colors">Remove</button>
                     </div>
                   </div>
                 </li>
@@ -136,7 +123,7 @@ export default function CartDrawer() {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="border-t border-black/8 px-6 py-5 space-y-4 bg-cream-50">
+          <div className="px-6 py-5 space-y-4 bg-white/70 backdrop-blur-sm border-t border-black/5">
             <div className="flex items-center justify-between text-sm">
               <span className="text-black/50">Subtotal</span>
               <span className="font-semibold text-ink text-lg">{formatINR(subtotal)}</span>
@@ -152,16 +139,14 @@ export default function CartDrawer() {
               )}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 w-full py-3.5 rounded-full bg-forest text-white text-sm font-medium hover:bg-forest-600 transition-all hover:shadow-glow"
+              className="flex items-center justify-center gap-2 w-full py-4 rounded-full bg-forest text-white text-sm font-medium press hover:bg-forest-600 hover:shadow-glow"
             >
               <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white">
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487 2.981 1.287 2.981.858 3.518.806.537-.052 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
               </svg>
               Checkout on WhatsApp
             </a>
-            <button type="button" onClick={clearCart} className="w-full text-xs text-black/40 hover:text-clay transition-colors py-1">
-              Clear bag
-            </button>
+            <button type="button" onClick={clearCart} className="w-full text-xs text-black/40 hover:text-clay transition-colors py-1">Clear bag</button>
           </div>
         )}
       </aside>

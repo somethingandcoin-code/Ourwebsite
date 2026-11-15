@@ -20,21 +20,21 @@ export default function ProductCard({ product, onQuickLook }) {
     <article
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      className="group flex flex-col overflow-hidden rounded-4xl bg-cream-50 shadow-soft transition-all duration-500 ease-spring hover:shadow-lift hover:-translate-y-1"
+      className="group lift flex flex-col overflow-hidden rounded-6xl bg-white/80 shadow-soft ring-1 ring-black/[0.04] hover:shadow-lift"
     >
       {/* Media */}
       <button
         type="button"
         onClick={() => onQuickLook(product)}
-        className="relative block aspect-square overflow-hidden bg-white"
+        className="relative block aspect-square overflow-hidden rounded-[2.1rem] m-2.5 mb-0 bg-cream-50"
         aria-label={`Quick look at ${product.name}`}
       >
         <img
           src={gallery[0]}
           alt={product.name}
           loading="lazy"
-          className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-spring ${
-            hover ? "opacity-0 scale-105" : "opacity-100 scale-100"
+          className={`absolute inset-0 h-full w-full object-cover transition-all duration-[900ms] ease-smooth ${
+            hover ? "opacity-0 scale-110" : "opacity-100 scale-100"
           }`}
         />
         <img
@@ -42,21 +42,20 @@ export default function ProductCard({ product, onQuickLook }) {
           alt=""
           aria-hidden
           loading="lazy"
-          className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-spring ${
-            hover ? "opacity-100 scale-100" : "opacity-0 scale-105"
+          className={`absolute inset-0 h-full w-full object-cover transition-all duration-[900ms] ease-smooth ${
+            hover ? "opacity-100 scale-105" : "opacity-0 scale-110"
           }`}
         />
 
         {product.badge && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-forest backdrop-blur">
+          <span className="absolute left-3 top-3 rounded-full bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-forest backdrop-blur-md shadow-soft">
             {product.badge}
           </span>
         )}
 
-        {/* Quick look hint */}
         <span
-          className={`absolute inset-x-3 bottom-3 rounded-full bg-ink/80 py-2 text-center text-xs font-medium text-white backdrop-blur transition-all duration-300 ${
-            hover ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+          className={`absolute inset-x-3 bottom-3 rounded-full bg-ink/70 py-2.5 text-center text-xs font-medium text-white backdrop-blur-md transition-all duration-500 ease-spring ${
+            hover ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
           }`}
         >
           Quick look
@@ -73,7 +72,7 @@ export default function ProductCard({ product, onQuickLook }) {
             {product.colors.slice(0, 3).map((c) => (
               <span
                 key={c.name}
-                className="h-3 w-3 rounded-full border border-white shadow-sm"
+                className="h-3.5 w-3.5 rounded-full border-2 border-white shadow-soft"
                 style={{ backgroundColor: c.hex }}
                 title={c.name}
               />
@@ -95,15 +94,15 @@ export default function ProductCard({ product, onQuickLook }) {
             <button
               type="button"
               onClick={() => onQuickLook(product)}
-              className="flex-1 rounded-full border border-black/10 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-black/[0.04]"
+              className="flex-1 rounded-full border border-black/10 py-2.5 text-sm font-medium text-ink press hover:bg-black/[0.04]"
             >
               Details
             </button>
             <button
               type="button"
               onClick={handleAdd}
-              className={`flex-1 rounded-full py-2.5 text-sm font-medium text-white transition-all active:scale-95 ${
-                added ? "bg-forest-500" : "bg-forest hover:bg-forest-600"
+              className={`flex-1 rounded-full py-2.5 text-sm font-medium text-white press ${
+                added ? "bg-forest-500" : "bg-forest hover:bg-forest-600 hover:shadow-glow"
               }`}
             >
               {added ? "Added ✓" : "Add"}

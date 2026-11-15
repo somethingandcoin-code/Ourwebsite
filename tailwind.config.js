@@ -25,16 +25,22 @@ export default {
         ink: "#111111",
       },
       boxShadow: {
-        soft: "0 2px 16px rgba(0,0,0,0.04)",
-        lift: "0 12px 40px -8px rgba(0,0,0,0.12)",
+        soft: "0 1px 2px rgba(17,17,17,0.03), 0 8px 24px -10px rgba(17,17,17,0.10)",
+        lift: "0 2px 6px rgba(17,17,17,0.04), 0 24px 48px -16px rgba(17,17,17,0.18)",
+        float: "0 2px 8px rgba(17,17,17,0.04), 0 18px 40px -14px rgba(17,17,17,0.16)",
+        "float-lg": "0 10px 20px rgba(17,17,17,0.05), 0 40px 80px -24px rgba(17,17,17,0.24)",
         glow: "0 20px 60px -12px rgba(0,42,37,0.35)",
+        ring: "0 0 0 1px rgba(17,17,17,0.06)",
       },
       borderRadius: {
         "4xl": "28px",
         "5xl": "36px",
+        "6xl": "44px",
+        "7xl": "56px",
       },
       transitionTimingFunction: {
         spring: "cubic-bezier(0.22, 1, 0.36, 1)",
+        smooth: "cubic-bezier(0.33, 1, 0.68, 1)",
       },
       keyframes: {
         "fade-up": {

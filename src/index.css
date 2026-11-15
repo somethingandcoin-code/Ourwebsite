@@ -82,6 +82,49 @@ body,
     backdrop-filter: saturate(140%) blur(14px);
     -webkit-backdrop-filter: saturate(140%) blur(14px);
   }
+
+  /* Frosted translucent card for the elevated look */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: saturate(135%) blur(18px);
+    -webkit-backdrop-filter: saturate(135%) blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+
+  /* Smooth hover-lift for interactive cards/buttons */
+  .lift {
+    transition:
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lift:hover {
+    transform: translateY(-6px);
+  }
+
+  /* Soft pressable spring for buttons */
+  .press {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.35s ease;
+  }
+  .press:hover {
+    transform: translateY(-2px);
+  }
+  .press:active {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* Buttery default for common interactive elements */
+a,
+button {
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Scroll-reveal: hidden until .is-visible is added by IntersectionObserver */

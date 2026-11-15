@@ -121,7 +121,7 @@ export default function Home() {
 
       {/* ── Featured product spotlight ── */}
       <section className="max-w-7xl mx-auto px-6 md:px-10 pb-20">
-        <Reveal className="relative overflow-hidden rounded-5xl bg-forest text-white">
+        <Reveal className="relative overflow-hidden rounded-7xl bg-forest text-white shadow-float-lg">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 opacity-80"
@@ -192,7 +192,7 @@ export default function Home() {
             <Reveal key={c.name} delay={i * 90}>
               <Link
                 to={`/shop?category=${c.cat}`}
-                className="group block overflow-hidden rounded-4xl bg-cream-50 shadow-soft transition-all duration-500 hover:shadow-lift hover:-translate-y-1"
+                className="group lift block overflow-hidden rounded-6xl bg-white/80 ring-1 ring-black/[0.04] shadow-soft hover:shadow-lift"
               >
                 <div className="aspect-[4/5] overflow-hidden">
                   <img
