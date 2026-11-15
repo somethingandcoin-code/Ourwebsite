@@ -43,76 +43,127 @@ export default function Home() {
 
   return (
     <>
-      {/* ── Hero ── bleeds up behind the floating nav */}
-      <section className="relative overflow-hidden mesh-cream -mt-[68px] flex flex-col min-h-[88vh]">
+      {/* ── Hero ── editorial split, mesh bleeds up behind the floating nav */}
+      <section className="relative overflow-hidden mesh-cream -mt-[68px]">
         {/* Ambient floating orbs */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-16 -left-20 h-80 w-80 rounded-full bg-forest-300/35 blur-[90px] animate-float" />
-          <div className="absolute top-24 -right-16 h-96 w-96 rounded-full bg-clay-200/45 blur-[100px] animate-float" style={{ animationDelay: "-3s" }} />
-          <div className="absolute bottom-10 left-1/3 h-72 w-72 rounded-full bg-forest-300/20 blur-[90px] animate-float" style={{ animationDelay: "-1.5s" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-16 -left-24 h-80 w-80 rounded-full bg-forest-300/30 blur-[90px] animate-float" />
+          <div className="absolute top-32 right-0 h-96 w-96 rounded-full bg-clay-200/40 blur-[110px] animate-float" style={{ animationDelay: "-3s" }} />
         </div>
 
-        {/* Copy */}
-        <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-10 pt-28 md:pt-36 text-center">
-          <p className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-forest/15 bg-white/50 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-forest/70 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-clay animate-pulse" />
-            Bengaluru · Lifestyle Gifting
-          </p>
-          <h1
-            className="mt-7 text-balance font-semibold tracking-tight leading-[0.95] text-ink text-6xl md:text-8xl lg:text-[7rem] animate-fade-up"
-            style={{ animationDelay: "90ms" }}
-          >
-            Make{" "}
-            <span className="font-display italic font-normal text-forest">Something</span>
-            <br />
-            Beautiful.
-          </h1>
-          <p
-            className="mx-auto mt-7 max-w-[44ch] text-base md:text-lg text-black/55 leading-relaxed animate-fade-up"
-            style={{ animationDelay: "170ms" }}
-          >
-            Every gift should become something memorable. Plants, DIY kits, and
-            handmade miniatures — created for people who care.
-          </p>
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-10 pt-28 md:pt-32 pb-16 md:pb-20 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-16 items-center min-h-[88vh]">
+          {/* Left — copy */}
+          <div className="text-center lg:text-left">
+            <p className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-forest/15 bg-white/50 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-forest/70 backdrop-blur-sm">
+              <span className="h-1.5 w-1.5 rounded-full bg-clay animate-pulse" />
+              Bengaluru · Lifestyle Gifting
+            </p>
+            <h1
+              className="mt-6 text-balance font-semibold tracking-tight leading-[0.95] text-ink text-5xl md:text-7xl lg:text-[5.5rem] animate-fade-up"
+              style={{ animationDelay: "90ms" }}
+            >
+              Make{" "}
+              <span className="font-display italic font-normal text-forest">Something</span>
+              <br />
+              Beautiful.
+            </h1>
+            <p
+              className="mx-auto lg:mx-0 mt-6 max-w-[42ch] text-base md:text-lg text-black/55 leading-relaxed animate-fade-up"
+              style={{ animationDelay: "170ms" }}
+            >
+              Plants, DIY kits, and handmade miniatures — thoughtfully made so
+              every gift becomes something memorable.
+            </p>
+            <div
+              className="mt-8 flex flex-col sm:flex-row items-center lg:items-start lg:justify-start justify-center gap-3 animate-fade-up"
+              style={{ animationDelay: "250ms" }}
+            >
+              <Link
+                to="/shop"
+                className="group inline-flex items-center gap-2 rounded-full bg-forest px-8 py-4 text-sm font-medium text-white press hover:bg-forest-600 hover:shadow-glow"
+              >
+                Shop the collection
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="transition-transform group-hover:translate-x-1">
+                  <path d="M3 8h9m0 0L8.5 4.5M12 8l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </Link>
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 px-8 py-4 text-sm font-medium text-ink press hover:border-black/30 hover:bg-white"
+              >
+                Our story
+              </Link>
+            </div>
+
+            {/* Trust row */}
+            <div
+              className="mt-10 flex items-center justify-center lg:justify-start gap-3 animate-fade-up"
+              style={{ animationDelay: "330ms" }}
+            >
+              <div className="flex -space-x-2">
+                {["DSC07948", "DSC08013", "DSC08065", "IMG_0814"].map((id, i) => (
+                  <img
+                    key={id}
+                    src={`/images/${id}.${id.startsWith("IMG") ? "PNG" : "jpg"}`}
+                    alt=""
+                    className="h-8 w-8 rounded-full border-2 border-cream object-cover"
+                    style={{ zIndex: 10 - i }}
+                  />
+                ))}
+              </div>
+              <p className="text-xs text-black/50 leading-tight text-left">
+                <span className="font-semibold text-ink tnum">1,200+</span> happy
+                gifts<br className="hidden sm:block" /> delivered across Bengaluru
+              </p>
+            </div>
+          </div>
+
+          {/* Right — framed visual with shop chips */}
           <div
-            className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 animate-fade-up"
-            style={{ animationDelay: "250ms" }}
+            className="relative animate-fade-up mx-auto w-full max-w-md lg:max-w-none"
+            style={{ animationDelay: "200ms" }}
           >
-            <Link
-              to="/shop"
-              className="group inline-flex items-center gap-2 rounded-full bg-forest px-8 py-4 text-sm font-medium text-white press hover:bg-forest-600 hover:shadow-glow"
-            >
-              Shop the collection
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="transition-transform group-hover:translate-x-1">
-                <path d="M3 8h9m0 0L8.5 4.5M12 8l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
-            <Link
-              to="/about"
-              className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 px-8 py-4 text-sm font-medium text-ink press hover:border-black/30 hover:bg-white"
-            >
-              Our story
-            </Link>
+            <div className="relative overflow-hidden rounded-6xl shadow-float-lg ring-1 ring-black/5 aspect-[4/5]">
+              <img src="/images/DSC08013.jpg" alt="A Something & Co plant" className="h-full w-full object-cover" />
+
+              {/* Gift-ready badge */}
+              <div className="absolute top-4 left-4 flex items-center gap-1.5 rounded-full bg-white/85 backdrop-blur-md px-3 py-1.5 text-xs font-medium text-forest shadow-soft">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3c-2.5 4-6 6.5-6 10a6 6 0 0012 0c0-3.5-3.5-6-6-10z" /></svg>
+                Gift-ready
+              </div>
+              {/* Price / add mini-card */}
+              <div className="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-4xl bg-white/90 backdrop-blur-md p-2.5 shadow-float">
+                <img src={featured.image} alt="" className="h-12 w-12 rounded-3xl object-cover shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-ink truncate">{featured.name}</p>
+                  <p className="text-xs text-black/50 tnum">From {formatINR(featured.price)}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => addToCart(featured, { openDrawer: true })}
+                  className="shrink-0 rounded-full bg-forest text-white text-xs font-medium px-4 py-2 press hover:bg-forest-600"
+                >
+                  Add
+                </button>
+              </div>
+            </div>
+
+            {/* Floating accent image */}
+            <div className="hidden lg:block absolute -top-7 -right-7 h-28 w-28 rounded-4xl overflow-hidden shadow-float ring-4 ring-cream rotate-6 animate-float" style={{ animationDelay: "-2s" }}>
+              <img src="/images/DSC07948.jpg" alt="" className="h-full w-full object-cover" />
+            </div>
           </div>
         </div>
+      </section>
 
-        {/* Card fan gallery — the hero's visual anchor */}
-        <div
-          className="relative z-10 mt-auto pt-6 pb-10 animate-fade-up"
-          style={{ animationDelay: "340ms" }}
-        >
-          <SocialCards cards={plantCards} />
-        </div>
-
-        {/* Scroll cue */}
-        <div className="relative z-10 flex justify-center pb-5 animate-fade-in" style={{ animationDelay: "600ms" }}>
-          <span className="flex flex-col items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-forest/40">
-            Scroll
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="animate-bounce">
-              <path d="M8 3v9m0 0L4 8m4 4l4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-        </div>
+      {/* ── Gallery (relocated fan carousel) ── */}
+      <section className="relative overflow-hidden bg-cream-50 border-y border-black/[0.06] py-12 md:py-14">
+        <Reveal className="max-w-7xl mx-auto px-6 md:px-10 mb-2 text-center">
+          <p className="text-xs uppercase tracking-[0.25em] text-black/40">
+            Fresh from our Bengaluru garden
+          </p>
+        </Reveal>
+        <SocialCards cards={plantCards} />
       </section>
 
       {/* ── Marquee trust strip ── */}
