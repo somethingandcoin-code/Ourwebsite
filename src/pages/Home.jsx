@@ -43,35 +43,44 @@ export default function Home() {
 
   return (
     <>
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden mesh-cream">
-        <div className="max-w-7xl mx-auto px-6 md:px-10 pt-20 md:pt-28 pb-6 text-center">
-          <p className="animate-fade-in text-xs uppercase tracking-[0.25em] text-forest/60 mb-6 inline-flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-clay" />
+      {/* ── Hero ── bleeds up behind the floating nav */}
+      <section className="relative overflow-hidden mesh-cream -mt-[68px] flex flex-col min-h-[88vh]">
+        {/* Ambient floating orbs */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -top-16 -left-20 h-80 w-80 rounded-full bg-forest-300/35 blur-[90px] animate-float" />
+          <div className="absolute top-24 -right-16 h-96 w-96 rounded-full bg-clay-200/45 blur-[100px] animate-float" style={{ animationDelay: "-3s" }} />
+          <div className="absolute bottom-10 left-1/3 h-72 w-72 rounded-full bg-forest-300/20 blur-[90px] animate-float" style={{ animationDelay: "-1.5s" }} />
+        </div>
+
+        {/* Copy */}
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-10 pt-28 md:pt-36 text-center">
+          <p className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-forest/15 bg-white/50 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-forest/70 backdrop-blur-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-clay animate-pulse" />
             Bengaluru · Lifestyle Gifting
           </p>
-          <h1 className="text-balance text-5xl md:text-7xl lg:text-[5.5rem] font-semibold tracking-tight leading-[1.02] text-ink mb-6 animate-fade-up">
+          <h1
+            className="mt-7 text-balance font-semibold tracking-tight leading-[0.95] text-ink text-6xl md:text-8xl lg:text-[7rem] animate-fade-up"
+            style={{ animationDelay: "90ms" }}
+          >
             Make{" "}
-            <span className="font-display italic font-normal text-forest">
-              Something
-            </span>
+            <span className="font-display italic font-normal text-forest">Something</span>
             <br />
             Beautiful.
           </h1>
           <p
-            className="text-base md:text-lg text-black/55 max-w-xl mx-auto leading-relaxed animate-fade-up"
-            style={{ animationDelay: "120ms" }}
+            className="mx-auto mt-7 max-w-[44ch] text-base md:text-lg text-black/55 leading-relaxed animate-fade-up"
+            style={{ animationDelay: "170ms" }}
           >
-            We believe every gift should become something memorable. Plants, DIY
-            kits, and handmade miniatures — created for people who care.
+            Every gift should become something memorable. Plants, DIY kits, and
+            handmade miniatures — created for people who care.
           </p>
           <div
             className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3 animate-fade-up"
-            style={{ animationDelay: "220ms" }}
+            style={{ animationDelay: "250ms" }}
           >
             <Link
               to="/shop"
-              className="group inline-flex items-center gap-2 rounded-full bg-forest px-7 py-3.5 text-sm font-medium text-white transition hover:bg-forest-600 hover:shadow-glow active:scale-[0.97]"
+              className="group inline-flex items-center gap-2 rounded-full bg-forest px-8 py-4 text-sm font-medium text-white press hover:bg-forest-600 hover:shadow-glow"
             >
               Shop the collection
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="transition-transform group-hover:translate-x-1">
@@ -80,16 +89,29 @@ export default function Home() {
             </Link>
             <Link
               to="/about"
-              className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 px-7 py-3.5 text-sm font-medium text-ink transition hover:border-black/30 hover:bg-white active:scale-[0.97]"
+              className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 px-8 py-4 text-sm font-medium text-ink press hover:border-black/30 hover:bg-white"
             >
               Our story
             </Link>
           </div>
         </div>
 
-        {/* Card fan gallery */}
-        <div className="pt-2 pb-10">
+        {/* Card fan gallery — the hero's visual anchor */}
+        <div
+          className="relative z-10 mt-auto pt-6 pb-10 animate-fade-up"
+          style={{ animationDelay: "340ms" }}
+        >
           <SocialCards cards={plantCards} />
+        </div>
+
+        {/* Scroll cue */}
+        <div className="relative z-10 flex justify-center pb-5 animate-fade-in" style={{ animationDelay: "600ms" }}>
+          <span className="flex flex-col items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-forest/40">
+            Scroll
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="animate-bounce">
+              <path d="M8 3v9m0 0L4 8m4 4l4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
         </div>
       </section>
 
