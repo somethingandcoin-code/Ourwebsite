@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import SocialCards from "../components/ui/card-fan-carousel.jsx";
 import Reveal from "../components/Reveal.jsx";
 import Footer from "../components/Footer.jsx";
 import { products } from "../data/products.js";
@@ -40,6 +39,10 @@ const marquee = [
 export default function Home() {
   const { addToCart } = useCart();
   const featured = products.find((p) => p.id === "something-bundle") || products[0];
+
+  const photos = plantCards.map((c) => c.imgUrl);
+  const rowA = photos.slice(0, Math.ceil(photos.length / 2));
+  const rowB = photos.slice(Math.ceil(photos.length / 2));
 
   return (
     <>
@@ -156,14 +159,50 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── Gallery (relocated fan carousel) ── */}
-      <section className="relative overflow-hidden bg-cream-50 border-y border-black/[0.06] py-12 md:py-14">
-        <Reveal className="max-w-7xl mx-auto px-6 md:px-10 mb-2 text-center">
-          <p className="text-xs uppercase tracking-[0.25em] text-black/40">
-            Fresh from our Bengaluru garden
-          </p>
+      {/* ── Gallery: dual scrolling photo rows ── */}
+      <section className="relative overflow-hidden bg-cream-50 border-y border-black/[0.06] py-12 md:py-16">
+        <Reveal className="max-w-7xl mx-auto px-6 md:px-10 mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs uppercase tracking-[0.25em] text-black/40 mb-2">The garden</p>
+            <h2 className="text-2xl md:text-4xl font-semibold tracking-tight text-ink">
+              Fresh from <span className="font-display italic font-normal text-forest">Bengaluru</span>.
+            </h2>
+          </div>
+          <Link to="/shop" className="hidden sm:inline-flex text-sm text-forest hover:underline shrink-0">
+            Shop all →
+          </Link>
         </Reveal>
-        <SocialCards cards={plantCards} />
+
+        <div className="relative flex flex-col gap-4 md:gap-5">
+          {/* edge fades */}
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 md:w-32 bg-gradient-to-r from-cream-50 to-transparent" />
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 md:w-32 bg-gradient-to-l from-cream-50 to-transparent" />
+
+          {[rowA, rowB].map((row, r) => (
+            <div
+              key={r}
+              className="flex w-max gap-4 md:gap-5 animate-marquee hover:[animation-play-state:paused]"
+              style={{
+                animationDirection: r === 1 ? "reverse" : "normal",
+                animationDuration: r === 1 ? "60s" : "50s",
+              }}
+            >
+              {[...row, ...row].map((src, i) => (
+                <div
+                  key={i}
+                  className="group relative h-44 md:h-60 aspect-[3/4] shrink-0 overflow-hidden rounded-4xl shadow-soft ring-1 ring-black/[0.04] lift"
+                >
+                  <img
+                    src={src}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-spring group-hover:scale-105"
+                  />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ── Marquee trust strip ── */}
