@@ -39,8 +39,11 @@ export default {
         "7xl": "56px",
       },
       transitionTimingFunction: {
-        spring: "cubic-bezier(0.22, 1, 0.36, 1)",
-        smooth: "cubic-bezier(0.33, 1, 0.68, 1)",
+        // Emil Kowalski's curves — stronger than the built-in CSS easings.
+        spring: "cubic-bezier(0.23, 1, 0.32, 1)", // strong ease-out (enter/exit UI)
+        smooth: "cubic-bezier(0.23, 1, 0.32, 1)",
+        io: "cubic-bezier(0.77, 0, 0.175, 1)", // ease-in-out (on-screen movement)
+        drawer: "cubic-bezier(0.32, 0.72, 0, 1)", // iOS-like drawer curve
       },
       keyframes: {
         "fade-up": {
@@ -72,10 +75,10 @@ export default {
         },
       },
       animation: {
-        "fade-up": "fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both",
-        "fade-in": "fade-in 0.6s ease-out both",
-        "scale-in": "scale-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both",
-        "slide-in-right": "slide-in-right 0.4s cubic-bezier(0.22, 1, 0.36, 1) both",
+        "fade-up": "fade-up 0.6s cubic-bezier(0.23, 1, 0.32, 1) both",
+        "fade-in": "fade-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) both",
+        "scale-in": "scale-in 0.32s cubic-bezier(0.23, 1, 0.32, 1) both",
+        "slide-in-right": "slide-in-right 0.42s cubic-bezier(0.32, 0.72, 0, 1) both",
         marquee: "marquee 40s linear infinite",
         float: "float 6s ease-in-out infinite",
       },

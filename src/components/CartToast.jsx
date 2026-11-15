@@ -24,7 +24,7 @@ export default function CartToast() {
           <button
             type="button"
             onClick={openCart}
-            className="ml-1 rounded-full bg-white px-4 py-2 text-[13px] font-medium text-ink transition-transform hover:scale-[1.03] active:scale-95"
+            className="ml-1 rounded-full bg-white px-4 py-2 text-[13px] font-medium text-ink transition-transform active:scale-[0.97]"
           >
             View bag
           </button>

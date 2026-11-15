@@ -34,7 +34,7 @@ export default function Navbar() {
   }, [menuOpen]);
 
   const linkClass = ({ isActive }) =>
-    `relative px-3.5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+    `relative px-3.5 py-2 rounded-full text-sm font-medium transition duration-300 ${
       isActive
         ? "text-forest bg-forest/[0.07]"
         : "text-black/55 hover:text-ink hover:bg-black/[0.04]"
@@ -45,7 +45,7 @@ export default function Navbar() {
       {/* Floating rounded nav */}
       <div className="sticky top-0 z-50 px-3 sm:px-5 pt-3">
         <header
-          className={`max-w-6xl mx-auto rounded-full transition-all duration-500 ease-spring ${
+          className={`max-w-6xl mx-auto rounded-full transition duration-500 ease-spring ${
             scrolled
               ? "glass shadow-float ring-1 ring-black/[0.06]"
               : "bg-cream/70 backdrop-blur-md shadow-soft ring-1 ring-black/[0.04]"

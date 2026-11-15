@@ -64,13 +64,13 @@ export default function CartDrawer() {
           <div className="px-6 pb-1">
             <p className="text-xs text-black/50 mb-2">
               {remaining > 0 ? (
-                <>Add <span className="font-semibold text-forest">{formatINR(remaining)}</span> more for complimentary gift wrap &amp; a care card.</>
+                <>Add <span className="font-semibold text-forest tnum">{formatINR(remaining)}</span> more for complimentary gift wrap &amp; a care card.</>
               ) : (
                 <span className="font-medium text-forest">✓ Free gift wrap &amp; care card unlocked!</span>
               )}
             </p>
             <div className="h-2 w-full rounded-full bg-black/[0.07] overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-forest-500 to-forest transition-all duration-700 ease-spring" style={{ width: `${progress}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-forest-500 to-forest transition duration-700 ease-spring" style={{ width: `${progress}%` }} />
             </div>
           </div>
         )}
@@ -104,12 +104,12 @@ export default function CartDrawer() {
                         <p className="font-medium text-ink text-sm">{item.name}</p>
                         <p className="text-xs text-black/40 mt-0.5">{item.color}</p>
                       </div>
-                      <p className="text-sm font-medium text-ink whitespace-nowrap">{formatINR(item.price * item.quantity)}</p>
+                      <p className="text-sm font-medium text-ink whitespace-nowrap tnum">{formatINR(item.price * item.quantity)}</p>
                     </div>
                     <div className="mt-3 flex items-center justify-between">
                       <div className="inline-flex items-center rounded-full bg-cream-50 overflow-hidden">
                         <button type="button" className="w-8 h-8 text-sm hover:bg-black/5 transition-colors" onClick={() => updateQuantity(item.key, item.quantity - 1)} aria-label="Decrease quantity">−</button>
-                        <span className="w-8 text-center text-sm">{item.quantity}</span>
+                        <span className="w-8 text-center text-sm tnum">{item.quantity}</span>
                         <button type="button" className="w-8 h-8 text-sm hover:bg-black/5 transition-colors" onClick={() => updateQuantity(item.key, item.quantity + 1)} aria-label="Increase quantity">+</button>
                       </div>
                       <button type="button" onClick={() => removeFromCart(item.key)} className="text-xs text-black/40 hover:text-clay transition-colors">Remove</button>
@@ -126,7 +126,7 @@ export default function CartDrawer() {
           <div className="px-6 py-5 space-y-4 bg-white/70 backdrop-blur-sm border-t border-black/5">
             <div className="flex items-center justify-between text-sm">
               <span className="text-black/50">Subtotal</span>
-              <span className="font-semibold text-ink text-lg">{formatINR(subtotal)}</span>
+              <span className="font-semibold text-ink text-lg tnum">{formatINR(subtotal)}</span>
             </div>
             <p className="text-xs text-black/40 leading-relaxed">
               Checkout opens on WhatsApp — we'll confirm availability and delivery in Bengaluru.

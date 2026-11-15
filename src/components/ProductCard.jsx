@@ -33,8 +33,8 @@ export default function ProductCard({ product, onQuickLook }) {
           src={gallery[0]}
           alt={product.name}
           loading="lazy"
-          className={`absolute inset-0 h-full w-full object-cover transition-all duration-[900ms] ease-smooth ${
-            hover ? "opacity-0 scale-110" : "opacity-100 scale-100"
+          className={`absolute inset-0 h-full w-full object-cover transition duration-[420ms] ease-spring ${
+            hover ? "opacity-0 scale-105" : "opacity-100 scale-100"
           }`}
         />
         <img
@@ -42,8 +42,8 @@ export default function ProductCard({ product, onQuickLook }) {
           alt=""
           aria-hidden
           loading="lazy"
-          className={`absolute inset-0 h-full w-full object-cover transition-all duration-[900ms] ease-smooth ${
-            hover ? "opacity-100 scale-105" : "opacity-0 scale-110"
+          className={`absolute inset-0 h-full w-full object-cover transition duration-[420ms] ease-spring ${
+            hover ? "opacity-100 scale-100" : "opacity-0 scale-105"
           }`}
         />
 
@@ -54,7 +54,7 @@ export default function ProductCard({ product, onQuickLook }) {
         )}
 
         <span
-          className={`absolute inset-x-3 bottom-3 rounded-full bg-ink/70 py-2.5 text-center text-xs font-medium text-white backdrop-blur-md transition-all duration-500 ease-spring ${
+          className={`absolute inset-x-3 bottom-3 rounded-full bg-ink/70 py-2.5 text-center text-xs font-medium text-white backdrop-blur-md transition duration-500 ease-spring ${
             hover ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
           }`}
         >
@@ -85,7 +85,7 @@ export default function ProductCard({ product, onQuickLook }) {
         </p>
 
         <div className="mt-auto pt-4">
-          <p className="text-sm text-ink">
+          <p className="text-sm text-ink tnum">
             <span className="font-semibold">{formatINR(product.price)}</span>
             <span className="text-black/35"> · {formatINR(product.monthly)}/mo*</span>
           </p>

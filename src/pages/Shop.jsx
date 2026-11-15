@@ -128,7 +128,7 @@ export default function Shop() {
                   className="flex flex-col items-center gap-3 shrink-0 group"
                 >
                   <span
-                    className={`w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden bg-white shadow-sm ring-2 transition-all duration-300 ${
+                    className={`w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden bg-white shadow-sm ring-2 transition duration-300 ${
                       active ? "ring-forest scale-105" : "ring-transparent group-hover:ring-black/10"
                     }`}
                   >
@@ -187,7 +187,7 @@ export default function Shop() {
                   <button
                     type="button"
                     onClick={() => addToCart(product)}
-                    className={`w-full py-2.5 rounded-full text-sm font-medium transition-all active:scale-95 ${
+                    className={`w-full py-2.5 rounded-full text-sm font-medium transition active:scale-[0.97] ${
                       i % 2 === 0 ? "bg-white text-forest hover:bg-white/90" : "bg-forest text-white hover:bg-forest-600"
                     }`}
                   >
@@ -218,7 +218,7 @@ export default function Shop() {
                   key={cat.id}
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`shrink-0 px-4 py-2 rounded-full text-sm transition-all ${
+                  className={`shrink-0 px-4 py-2 rounded-full text-sm transition ${
                     activeCategory === cat.id
                       ? "bg-ink text-white"
                       : "bg-white text-black/60 hover:text-ink border border-black/8"
@@ -240,14 +240,14 @@ export default function Shop() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search products…"
-                  className="w-full lg:w-52 rounded-full border border-black/10 bg-white py-2 pl-9 pr-3 text-sm text-ink outline-none transition-all focus:border-forest/40 focus:ring-2 focus:ring-forest/10"
+                  className="w-full lg:w-52 rounded-full border border-black/10 bg-white py-2 pl-9 pr-3 text-sm text-ink outline-none transition focus:border-forest/40 focus:ring-2 focus:ring-forest/10"
                 />
               </div>
               <div className="relative">
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value)}
-                  className="appearance-none rounded-full border border-black/10 bg-white py-2 pl-4 pr-9 text-sm text-ink outline-none transition-all focus:border-forest/40 cursor-pointer"
+                  className="appearance-none rounded-full border border-black/10 bg-white py-2 pl-4 pr-9 text-sm text-ink outline-none transition focus:border-forest/40 cursor-pointer"
                   aria-label="Sort products"
                 >
                   {SORTS.map((s) => (
@@ -262,7 +262,7 @@ export default function Shop() {
           </div>
         </div>
 
-        <p className="text-sm text-black/40 mb-6">
+        <p className="text-sm text-black/40 mb-6 tnum">
           {filtered.length} {filtered.length === 1 ? "product" : "products"}
           {activeCategory !== "all" && ` in ${categories.find((c) => c.id === activeCategory)?.label}`}
         </p>

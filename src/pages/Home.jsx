@@ -71,7 +71,7 @@ export default function Home() {
           >
             <Link
               to="/shop"
-              className="group inline-flex items-center gap-2 rounded-full bg-forest px-7 py-3.5 text-sm font-medium text-white transition-all hover:bg-forest-600 hover:shadow-glow active:scale-95"
+              className="group inline-flex items-center gap-2 rounded-full bg-forest px-7 py-3.5 text-sm font-medium text-white transition hover:bg-forest-600 hover:shadow-glow active:scale-[0.97]"
             >
               Shop the collection
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="transition-transform group-hover:translate-x-1">
@@ -80,7 +80,7 @@ export default function Home() {
             </Link>
             <Link
               to="/about"
-              className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 px-7 py-3.5 text-sm font-medium text-ink transition-all hover:border-black/30 hover:bg-white active:scale-95"
+              className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white/60 px-7 py-3.5 text-sm font-medium text-ink transition hover:border-black/30 hover:bg-white active:scale-[0.97]"
             >
               Our story
             </Link>
@@ -110,7 +110,7 @@ export default function Home() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-10">
           {stats.map((s, i) => (
             <Reveal key={s.label} delay={i * 80} className="text-center">
-              <p className="text-4xl md:text-6xl font-semibold tracking-tight text-forest mb-2">
+              <p className="text-4xl md:text-6xl font-semibold tracking-tight text-forest mb-2 tnum">
                 {s.value}
               </p>
               <p className="text-sm text-black/40 tracking-wide uppercase">{s.label}</p>
@@ -150,7 +150,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => addToCart(featured, { openDrawer: true })}
-                  className="rounded-full bg-white px-7 py-3.5 text-sm font-medium text-forest transition-transform hover:scale-[1.03] active:scale-95"
+                  className="rounded-full bg-white px-7 py-3.5 text-sm font-medium text-forest transition-transform hover:scale-[1.03] active:scale-[0.97]"
                 >
                   Add to bag
                 </button>

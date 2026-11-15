@@ -93,7 +93,7 @@ export default function ProductModal({ product, onClose }) {
                   key={i}
                   type="button"
                   onClick={() => setActiveImage(i)}
-                  className={`h-14 w-14 overflow-hidden rounded-xl border-2 transition-all ${
+                  className={`h-14 w-14 overflow-hidden rounded-xl border-2 transition ${
                     i === activeImage ? "border-forest" : "border-transparent opacity-60 hover:opacity-100"
                   }`}
                   aria-label={`Image ${i + 1}`}
@@ -130,7 +130,7 @@ export default function ProductModal({ product, onClose }) {
                   key={c.name}
                   type="button"
                   onClick={() => setColor(c.name)}
-                  className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition-all ${
+                  className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-left transition ${
                     color === c.name ? "border-forest bg-forest/[0.04]" : "border-black/10 hover:border-black/25"
                   }`}
                 >
@@ -145,7 +145,7 @@ export default function ProductModal({ product, onClose }) {
           <div className="mt-6 flex items-center gap-3">
             <div className="inline-flex items-center rounded-full border border-black/15 bg-white overflow-hidden">
               <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} className="w-10 h-11 text-lg hover:bg-black/5 transition-colors" aria-label="Decrease quantity">−</button>
-              <span className="w-10 text-center text-sm font-medium">{qty}</span>
+              <span className="w-10 text-center text-sm font-medium tnum">{qty}</span>
               <button type="button" onClick={() => setQty((q) => Math.min(99, q + 1))} className="w-10 h-11 text-lg hover:bg-black/5 transition-colors" aria-label="Increase quantity">+</button>
             </div>
             <button
@@ -154,7 +154,7 @@ export default function ProductModal({ product, onClose }) {
                 addToCart(product, { color, quantity: qty, openDrawer: true });
                 onClose();
               }}
-              className="flex-1 h-11 rounded-full bg-forest text-white text-sm font-medium hover:bg-forest-600 transition-all hover:shadow-glow active:scale-[0.98]"
+              className="flex-1 h-11 rounded-full bg-forest text-white text-sm font-medium hover:bg-forest-600 transition hover:shadow-glow active:scale-[0.97] tnum"
             >
               Add {qty > 1 ? `${qty} ` : ""}to bag · {formatINR(product.price * qty)}
             </button>
