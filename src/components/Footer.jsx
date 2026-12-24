@@ -42,6 +42,7 @@ export default function Footer() {
               Navigate
             </p>
             <Link to="/shop" className="text-white/70 hover:text-white transition-colors w-fit">Shop</Link>
+            <Link to="/pots" className="text-white/70 hover:text-white transition-colors w-fit">Custom Pots</Link>
             <Link to="/about" className="text-white/70 hover:text-white transition-colors w-fit">About</Link>
             <Link to="/care" className="text-white/70 hover:text-white transition-colors w-fit">Care Guide</Link>
             <Link to="/benefits" className="text-white/70 hover:text-white transition-colors w-fit">Benefits</Link>

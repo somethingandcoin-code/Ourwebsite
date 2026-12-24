@@ -333,6 +333,34 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── Custom Pots teaser ── */}
+      <section className="max-w-7xl mx-auto px-6 md:px-10 pb-16 md:pb-24">
+        <Reveal className="group relative overflow-hidden rounded-7xl bg-forest text-white shadow-float-lg grid md:grid-cols-2 items-stretch">
+          <div className="relative p-9 md:p-14 flex flex-col justify-center">
+            <p className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-forest-300 mb-5">
+              <span className="h-1.5 w-1.5 rounded-full bg-clay" /> New · Made to order
+            </p>
+            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.0] text-balance">
+              Custom pots,{" "}
+              <span className="font-display italic font-normal text-forest-300">3D-printed</span>{" "}
+              to your plant.
+            </h2>
+            <p className="mt-5 max-w-md text-white/65 leading-relaxed">
+              Pick a shape, a colour, a size — or hand us an idea. We model it,
+              print it to order, and plant it. No two the same.
+            </p>
+            <div className="mt-8">
+              <Link to="/pots" className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-medium text-forest press hover:bg-white/90">
+                Design your pot →
+              </Link>
+            </div>
+          </div>
+          <div className="relative min-h-[18rem] md:min-h-0 border-t-2 md:border-t-0 md:border-l border-white/10 overflow-hidden">
+            <img src="/images/pots/pot-trio.jpg" alt="Custom 3D-printed pots" className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-smooth group-hover:scale-105" />
+          </div>
+        </Reveal>
+      </section>
+
       {/* ── Quote / philosophy ── */}
       <section className="mesh-cream border-t border-black/8">
         <Reveal className="max-w-4xl mx-auto px-6 md:px-10 py-24 text-center">

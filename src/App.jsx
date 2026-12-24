@@ -9,6 +9,7 @@ import About from "./pages/About.jsx";
 import Care from "./pages/Care.jsx";
 import Benefits from "./pages/Benefits.jsx";
 import Shop from "./pages/Shop.jsx";
+import CustomPots from "./pages/CustomPots.jsx";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="/care" element={<Care />} />
           <Route path="/benefits" element={<Benefits />} />
           <Route path="/shop" element={<Shop />} />
+          <Route path="/pots" element={<CustomPots />} />
         </Routes>
         <CartDrawer />
         <CartToast />
