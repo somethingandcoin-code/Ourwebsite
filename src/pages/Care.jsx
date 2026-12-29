@@ -1,255 +1,78 @@
 import { Link } from "react-router-dom";
 import Footer from "../components/Footer.jsx";
+import Reveal from "../components/Reveal.jsx";
+import { whatsapp } from "../lib/links.js";
 
-const steps = [
-  {
-    number: "01",
-    title: "Unpack with care",
-    body: "Open your kit or parcel gently. Remove packing around the pot and plant. Keep soil, mesh, and crystals nearby — you’ll need them in order.",
-    tip: "Tip: Work on a tray or newspaper. Soil always finds a way.",
-    img: "/images/DSC08049.jpg",
-  },
-  {
-    number: "02",
-    title: "Prep the pot",
-    body: "Place a mesh layer at the base for drainage, then add a base of well-draining soil. Leave room at the top so the plant sits snug without overflowing.",
-    tip: "Tip: No drainage hole? Mesh + gritty soil still helps a lot.",
-    img: "/images/DSC08056.jpg",
-  },
-  {
-    number: "03",
-    title: "Settle the plant",
-    body: "Loosen the roots gently, centre the plant, and fill around it with soil. Press lightly — firm enough to hold, soft enough for roots to breathe.",
-    tip: "Tip: Don’t bury the crown. Leaves should sit just above the soil.",
-    img: "/images/DSC08062.jpg",
-  },
-  {
-    number: "04",
-    title: "Finish & place",
-    body: "Add top dressing or crystals if you like, wipe the pot clean, and place it somewhere bright with indirect light. Give it a day before the first light water.",
-    tip: "Tip: East or north-facing windowsills are usually perfect in Bengaluru.",
-    img: "/images/DSC08065.jpg",
-  },
+const STEPS = [
+  ["Unpack", "Lay everything out on a tray or newspaper: pot, mesh, soil, plant and crystals.", "care1", "A pot, mesh, soil, a succulent and crystals laid out on a table"],
+  ["Prep the pot", "Mesh at the base for drainage, then a layer of soil. Leave room at the top.", "care2", "Soil being scooped into a terracotta pot over mesh"],
+  ["Settle the plant", "Loosen the roots, centre the plant and fill around it. Keep the leaves above the soil.", "care3", "Hands lowering a succulent into a pot"],
+  ["Finish and place", "Add the crystals and find a bright spot. Wait a day before the first light water.", "care4", "A planted succulent on a bright windowsill"],
 ];
-
-const careRhythm = [
-  {
-    title: "Light",
-    body: "Bright, indirect light most of the day. A little morning sun is fine. Harsh afternoon sun can scorch leaves.",
-    img: "/images/DSC07966.jpg",
-  },
-  {
-    title: "Water",
-    body: "Water only when soil is fully dry. Summer: about once a week. Winter: every 3–4 weeks. Soak, then drain — never leave it sitting wet.",
-    img: "/images/DSC07973.jpg",
-  },
-  {
-    title: "Soil & pot",
-    body: "Gritty, well-draining mix. Prefer pots with a drainage hole. Something & Co kits include mesh so water doesn’t pool at the base.",
-    img: "/images/DSC08020.jpg",
-  },
-  {
-    title: "Watch the leaves",
-    body: "Mushy = too much water. Wrinkled = thirsty. Stretching tall = needs more light. Brown tips = too much direct sun.",
-    img: "/images/DSC08026.jpg",
-  },
+const RHYTHM = [
+  ["Light", "Bright and indirect for most of the day. A little morning sun is fine, but harsh afternoon sun can scorch."],
+  ["Water", "Only when the soil is fully dry. About once a week in summer, every 3 to 4 weeks in winter. Soak, then drain."],
+  ["Soil and pot", "A gritty mix that drains well, ideally in a pot with a hole. Our kits include mesh so water doesn't pool."],
+  ["Every month", "Wipe dust off the leaves and turn the pot, so it grows evenly."],
 ];
-
-const checklist = [
-  "Soil dry before you water",
-  "Bright spot, not blazing heat",
-  "Wipe dust off leaves monthly",
-  "Rotate the pot every few weeks",
-  "Less water in cooler months",
-  "Ask us on WhatsApp if unsure",
+const SIGNS = [
+  ["Mushy leaves", "Too much water"],
+  ["Wrinkled leaves", "Thirsty"],
+  ["Stretching tall", "Needs more light"],
+  ["Brown tips", "Too much direct sun"],
 ];
 
 export default function Care() {
   return (
-    <div className="min-h-screen bg-cream">
-      {/* Hero */}
-      <section className="mesh-cream border-b border-black/8">
-       <div className="max-w-7xl mx-auto px-6 md:px-10 pt-20 pb-12">
-        <p className="text-xs uppercase tracking-[0.25em] text-black/40 mb-6 animate-fade-in">Plant care</p>
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
-          <h1 className="text-5xl md:text-6xl font-semibold tracking-tight text-ink leading-[1.05] max-w-2xl animate-fade-up">
-            How to take care<br />of your{" "}
-            <span className="font-display italic font-normal text-forest">succulents.</span>
-          </h1>
-          <div className="max-w-sm">
-            <p className="text-base text-black/50 leading-relaxed mb-5">
-              A simple, visual guide — from unpacking to everyday care. Follow the steps and your plant will do the rest.
-            </p>
-            <Link
-              to="/benefits"
-              className="inline-flex text-sm font-medium text-[#002A25] hover:underline"
-            >
-              Why keep succulents at home →
-            </Link>
-          </div>
-        </div>
-       </div>
-      </section>
-
-      {/* Visual banner */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 pb-16 relative z-0">
-        <div className="grid grid-cols-12 gap-3 h-[280px] md:h-[420px] overflow-hidden rounded-2xl">
-          <div className="col-span-7 md:col-span-8 overflow-hidden rounded-2xl h-full">
-            <img
-              src="/images/DSC07957.jpg"
-              alt="Succulents on a windowsill"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="col-span-5 md:col-span-4 flex flex-col gap-3 h-full overflow-hidden">
-            <div className="overflow-hidden rounded-2xl flex-1 min-h-0">
-              <img src="/images/DSC08043.jpg" alt="Close-up of a succulent" className="w-full h-full object-cover" />
-            </div>
-            <div className="overflow-hidden rounded-2xl flex-1 min-h-0">
-              <img src="/images/DSC08072.jpg" alt="Potted plant detail" className="w-full h-full object-cover" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Step by step */}
-      <section className="relative z-10 bg-[#ECEAE4] border-y border-black/5">
-        <div className="max-w-7xl mx-auto px-6 md:px-10 py-16 md:py-20">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12">
-            <div>
-              <p className="text-xs uppercase tracking-[0.25em] text-black/40 mb-3">Step by step</p>
-              <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-[#111]">
-                From box to windowsill.
-              </h2>
-            </div>
-            <p className="text-sm text-black/45 max-w-xs leading-relaxed">
-              Four steps. About fifteen minutes. No green thumb required.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {steps.map((step) => (
-              <article
-                key={step.number}
-                className="group flex flex-col bg-[#F7F5F0] rounded-2xl overflow-hidden border border-black/5"
-              >
-                <div className="relative overflow-hidden aspect-[4/3] bg-[#E5E2DA]">
-                  <img
-                    src={step.img}
-                    alt={step.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <span className="absolute top-3 left-3 w-9 h-9 rounded-full bg-[#002A25] text-white text-xs font-semibold flex items-center justify-center shadow-sm">
-                    {step.number}
-                  </span>
-                </div>
-                <div className="p-5 flex flex-col flex-1">
-                  <h3 className="text-lg font-semibold text-[#111] mb-2">{step.title}</h3>
-                  <p className="text-sm text-black/50 leading-relaxed mb-4 flex-1">{step.body}</p>
-                  <p className="text-xs text-[#002A25] leading-relaxed border-t border-black/8 pt-3">
-                    {step.tip}
-                  </p>
-                </div>
-              </article>
+    <main>
+      <section className="page-top pb-[clamp(72px,9vw,144px)]">
+        <div className="wrap">
+          <h1 className="title-xl max-w-[13ch]">From box to windowsill.</h1>
+          <p className="lede mt-6 max-w-[40ch]">Four steps, about fifteen minutes, and no green thumb required.</p>
+          <ol className="mt-14 grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
+            {STEPS.map(([t, d, img, alt], i) => (
+              <li key={t}>
+                <img src={`/images/scenes/${img}.webp`} alt={alt} className="aspect-[4/5] w-full rounded-media object-cover" />
+                <h2 className="title-md mt-5"><span className="mr-2.5 text-mute tnum">{i + 1}</span>{t}</h2>
+                <p className="mt-2 max-w-[36ch] text-mute">{d}</p>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      {/* Everyday rhythm */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 py-16 md:py-20">
-        <p className="text-xs uppercase tracking-[0.25em] text-black/40 mb-3">Everyday care</p>
-        <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-[#111] mb-12 max-w-xl">
-          The rhythm that keeps them thriving.
-        </h2>
-
-        <div className="flex flex-col gap-14 md:gap-20">
-          {careRhythm.map((item, i) => (
-            <div
-              key={item.title}
-              className="grid md:grid-cols-2 gap-8 md:gap-14 items-center"
-            >
-              <div className={`overflow-hidden rounded-2xl ${i % 2 === 1 ? "md:order-2" : ""}`}>
-                <img
-                  src={item.img}
-                  alt={item.title}
-                  className="w-full aspect-[5/4] object-cover"
-                />
+      <section data-nav="dark" className="bg-forest text-white">
+        <div className="wrap section">
+          <Reveal><h2 className="title-xl max-w-[12ch]">The leaves will tell you.</h2></Reveal>
+          <dl className="mt-14 lg:mt-20">
+            {SIGNS.map(([sign, means]) => (
+              <div key={sign} className="grid grid-cols-2 gap-6 border-t border-white/20 py-5 lg:py-7">
+                <dt className="title-md">{sign}</dt>
+                <dd className="title-md text-white/70">{means}</dd>
               </div>
-              <div className={i % 2 === 1 ? "md:order-1" : ""}>
-                <p className="text-xs font-semibold tracking-widest text-[#002A25] mb-3">
-                  {String(i + 1).padStart(2, "0")} · {item.title.toUpperCase()}
-                </p>
-                <h3 className="text-2xl md:text-3xl font-semibold text-[#111] mb-4 leading-snug">
-                  {item.title}
-                </h3>
-                <p className="text-base text-black/50 leading-relaxed max-w-md">{item.body}</p>
+            ))}
+          </dl>
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <a href={whatsapp("Hi Something & Co! I have a question about my plant.")} target="_blank" rel="noopener noreferrer" className="btn btn-light">Send us a photo</a>
+            <Link to="/benefits" className="link text-white/80">Why keep a plant at all?</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap grid gap-12 lg:grid-cols-2 lg:gap-20">
+          <Reveal><h2 className="title-xl max-w-[9ch]">Then, mostly leave it alone.</h2></Reveal>
+          <dl>
+            {RHYTHM.map(([t, d]) => (
+              <div key={t} className="grid gap-1.5 border-t border-line py-7 sm:grid-cols-[150px_1fr] sm:gap-6 lg:py-9">
+                <dt className="title-md">{t}</dt>
+                <dd className="max-w-[46ch] text-mute">{d}</dd>
               </div>
-            </div>
-          ))}
+            ))}
+          </dl>
         </div>
       </section>
-
-      {/* Quick checklist */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 pb-16">
-        <div className="rounded-3xl bg-[#002A25] text-white overflow-hidden grid md:grid-cols-2">
-          <div className="p-10 md:p-14 flex flex-col justify-center">
-            <p className="text-xs uppercase tracking-[0.25em] text-white/40 mb-4">Quick checklist</p>
-            <h2 className="text-3xl font-semibold tracking-tight mb-8 leading-snug">
-              Keep this nearby until it feels automatic.
-            </h2>
-            <ul className="space-y-3">
-              {checklist.map((item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-white/80">
-                  <span className="mt-1 w-4 h-4 rounded-full border border-white/30 flex items-center justify-center shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#A8D5C0]" />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="min-h-[280px] md:min-h-full">
-            <img
-              src="/images/DSC07996.jpg"
-              alt="Healthy succulents"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* Cross links */}
-      <section className="max-w-7xl mx-auto px-6 md:px-10 pb-20">
-        <div className="grid md:grid-cols-2 gap-4">
-          <Link
-            to="/benefits"
-            className="group rounded-2xl border border-black/8 bg-white p-8 hover:border-[#002A25]/30 transition-colors"
-          >
-            <p className="text-xs uppercase tracking-widest text-black/35 mb-3">Next</p>
-            <h3 className="text-xl font-semibold text-[#111] mb-2 group-hover:text-[#002A25] transition-colors">
-              Benefits of succulents →
-            </h3>
-            <p className="text-sm text-black/45 leading-relaxed">
-              Why a small plant on your desk or sill changes how a room feels.
-            </p>
-          </Link>
-          <Link
-            to="/shop"
-            className="group rounded-2xl border border-black/8 bg-white p-8 hover:border-[#002A25]/30 transition-colors"
-          >
-            <p className="text-xs uppercase tracking-widest text-black/35 mb-3">Shop</p>
-            <h3 className="text-xl font-semibold text-[#111] mb-2 group-hover:text-[#002A25] transition-colors">
-              Start with a plant or kit →
-            </h3>
-            <p className="text-sm text-black/45 leading-relaxed">
-              DIY kits include pot, soil, plant, and care notes — ready for day one.
-            </p>
-          </Link>
-        </div>
-      </section>
-
       <Footer />
-    </div>
+    </main>
   );
 }

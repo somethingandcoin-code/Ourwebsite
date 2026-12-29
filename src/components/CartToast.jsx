@@ -1,33 +1,14 @@
 import { useCart } from "../context/CartContext.jsx";
 
 export default function CartToast() {
-  const { justAdded, openCart } = useCart();
-
+  const { justAdded, isOpen, openCart } = useCart();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[90] flex justify-center px-4">
-      {justAdded && (
-        <div
-          key={justAdded.name + justAdded.color}
-          className="pointer-events-auto flex items-center gap-3 rounded-full bg-ink/95 py-2 pl-2 pr-2 text-white shadow-lift animate-[scale-in_0.35s_cubic-bezier(0.22,1,0.36,1)_both] backdrop-blur"
-        >
-          <img
-            src={justAdded.image}
-            alt=""
-            className="h-10 w-10 rounded-full object-cover"
-          />
-          <div className="pr-1">
-            <p className="text-[13px] font-medium leading-tight">Added to bag</p>
-            <p className="text-[11px] text-white/55 leading-tight">
-              {justAdded.name}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={openCart}
-            className="ml-1 rounded-full bg-white px-4 py-2 text-[13px] font-medium text-ink transition-transform active:scale-[0.97]"
-          >
-            View bag
-          </button>
+    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-[90] flex justify-center px-5" role="status">
+      {justAdded && !isOpen && (
+        <div key={justAdded.name + justAdded.color} className="pointer-events-auto flex animate-rise items-center gap-3 rounded-panel bg-ink py-1.5 pl-3 pr-1.5 text-white">
+          {justAdded.image && <img src={justAdded.image} alt="" className="h-10 w-10 rounded-lg object-contain" />}
+          <p className="text-[15px]">{justAdded.name} added</p>
+          <button type="button" onClick={openCart} className="ml-3 h-11 rounded-lg px-4 text-[15px] font-medium transition-colors hover:bg-white/10">View bag</button>
         </div>
       )}
     </div>

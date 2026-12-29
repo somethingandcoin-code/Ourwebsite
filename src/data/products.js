@@ -1,27 +1,52 @@
-export const categories = [
-  { id: "all", label: "All" },
-  { id: "plants", label: "Plants" },
+export const setCategories = [
+  { id: "all", label: "All sets" },
   { id: "kits", label: "DIY Kits" },
-  { id: "miniatures", label: "Miniatures" },
   { id: "gifts", label: "Gift Sets" },
+  { id: "miniatures", label: "Miniatures" },
 ];
 
-export const products = [
+/**
+ * Succulents. All photographed in the same pot, so `size` is the real height ratio.
+ * Prices come live from the billing app when the name (or stockName) matches a listing there.
+ * price: null shows "Ask for price" and opens WhatsApp. Put a number in to sell it from the bag.
+ */
+export const plants = [
+  {
+    id: "hercules-echeveria",
+    name: "Hercules Echeveria",
+    category: "plants",
+    price: null,
+    tagline: "A tight rosette, edged in red.",
+    light: "Bright, with some soft sun",
+    water: "When the soil is fully dry",
+    image: "/images/collection/echeveria-sm.webp",
+    cut: "/images/collection/echeveria.webp",
+    ratio: 0.885,
+    size: 14.2,
+    inLineUp: true,
+    gallery: ["/images/photos/dsc08065.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
+    features: [
+      { title: "Forgiving", desc: "Miss a watering and it will wait for you." },
+      { title: "Potted in Bengaluru", desc: "Settled in its pot before it reaches you." },
+      { title: "Care guide included", desc: "Simple tips for light, water and the first week." },
+    ],
+  },
   {
     id: "jade-succulent",
     name: "Jade Succulent",
     category: "plants",
     price: 499,
-    monthly: 42,
-    badge: "New",
     tagline: "Quiet green for any windowsill.",
-    image: "/images/DSC07948.jpg",
-    gallery: ["/images/DSC07948.jpg", "/images/DSC07952.jpg", "/images/DSC07957.jpg"],
-    colors: [
-      { name: "Terracotta", hex: "#C47A4A" },
-      { name: "Sand", hex: "#D8C9B0" },
-      { name: "Forest", hex: "#2F4A3C" },
-    ],
+    light: "Bright, indirect light",
+    water: "About once a week",
+    image: "/images/collection/jade-sm.webp",
+    cut: "/images/collection/jade.webp",
+    ratio: 0.791,
+    size: 15.5,
+    inLineUp: true,
+    gallery: ["/images/photos/dsc08049.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
     features: [
       { title: "Low maintenance", desc: "Water once a week — thrives on neglect." },
       { title: "Gift-ready", desc: "Arrives nestled in a hand-finished pot." },
@@ -30,25 +55,66 @@ export const products = [
     ],
   },
   {
-    id: "desert-cactus",
-    name: "Desert Cactus",
+    id: "california-sunset",
+    name: "California Sunset",
     category: "plants",
-    price: 599,
-    monthly: 50,
-    badge: null,
-    tagline: "Sculptural. Tough. Impossible to ignore.",
-    image: "/images/DSC07982.jpg",
-    gallery: ["/images/DSC07982.jpg", "/images/DSC07987.jpg", "/images/DSC07995.jpg"],
-    colors: [
-      { name: "Clay", hex: "#B86B4A" },
-      { name: "Stone", hex: "#A8A29A" },
-      { name: "Charcoal", hex: "#3A3A3A" },
-    ],
+    price: null,
+    tagline: "Dusty pink, fading to green at the heart.",
+    light: "Bright, with some soft sun",
+    water: "When the soil is fully dry",
+    image: "/images/collection/blush-sm.webp",
+    cut: "/images/collection/blush.webp",
+    ratio: 0.852,
+    size: 14.4,
+    inLineUp: true,
+    gallery: ["/images/photos/dsc07932.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
     features: [
-      { title: "Nearly unkillable", desc: "Perfect for first-time plant parents." },
-      { title: "Statement form", desc: "Architecture for your shelf." },
-      { title: "Minimal water", desc: "A sip every two weeks is enough." },
-      { title: "Sun lover", desc: "Loves a bright corner." },
+      { title: "Forgiving", desc: "Miss a watering and it will wait for you." },
+      { title: "Potted in Bengaluru", desc: "Settled in its pot before it reaches you." },
+      { title: "Care guide included", desc: "Simple tips for light, water and the first week." },
+    ],
+  },
+  {
+    id: "zebra-haworthia",
+    name: "Zebra Haworthia",
+    category: "plants",
+    price: null,
+    tagline: "Upright, striped and hard to upset.",
+    light: "Bright or partly shaded",
+    water: "When the soil is fully dry",
+    image: "/images/collection/zebra-sm.webp",
+    cut: "/images/collection/zebra.webp",
+    ratio: 0.74,
+    size: 16.6,
+    inLineUp: true,
+    gallery: ["/images/photos/dsc08028.webp", "/images/photos/dsc08033.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
+    features: [
+      { title: "Forgiving", desc: "Miss a watering and it will wait for you." },
+      { title: "Potted in Bengaluru", desc: "Settled in its pot before it reaches you." },
+      { title: "Care guide included", desc: "Simple tips for light, water and the first week." },
+    ],
+  },
+  {
+    id: "donkey-tail",
+    name: "Donkey Tail",
+    category: "plants",
+    price: null,
+    tagline: "Cool, powdery leaves in every direction.",
+    light: "Bright, with some soft sun",
+    water: "When the soil is fully dry",
+    image: "/images/collection/silver-sm.webp",
+    cut: "/images/collection/silver.webp",
+    ratio: 0.766,
+    size: 16.0,
+    inLineUp: true,
+    gallery: ["/images/photos/dsc07941.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
+    features: [
+      { title: "Forgiving", desc: "Miss a watering and it will wait for you." },
+      { title: "Potted in Bengaluru", desc: "Settled in its pot before it reaches you." },
+      { title: "Care guide included", desc: "Simple tips for light, water and the first week." },
     ],
   },
   {
@@ -56,16 +122,16 @@ export const products = [
     name: "Trailing Green",
     category: "plants",
     price: 699,
-    monthly: 58,
-    badge: "Popular",
     tagline: "Soft leaves that spill over the edge.",
-    image: "/images/DSC08013.jpg",
-    gallery: ["/images/DSC08013.jpg", "/images/DSC08020.jpg", "/images/DSC08026.jpg"],
-    colors: [
-      { name: "Cream", hex: "#EDE6D9" },
-      { name: "Moss", hex: "#5C6B4A" },
-      { name: "Ink", hex: "#1C2B2A" },
-    ],
+    light: "Bright, indirect light",
+    water: "Keep lightly moist",
+    image: "/images/collection/trailing-sm.webp",
+    cut: "/images/collection/trailing.webp",
+    ratio: 0.891,
+    size: 14.9,
+    inLineUp: true,
+    gallery: ["/images/photos/dsc07961.webp", "/images/photos/img-6461.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
     features: [
       { title: "Cascading growth", desc: "Looks fuller with every month." },
       { title: "Shelf drama", desc: "Made for ledges and hanging spots." },
@@ -74,6 +140,118 @@ export const products = [
     ],
   },
   {
+    id: "white-fox-aloe",
+    name: "White Fox Aloe",
+    category: "plants",
+    price: null,
+    tagline: "A star of white-speckled leaves.",
+    light: "Bright, indirect light",
+    water: "When the soil is fully dry",
+    image: "/images/collection/snowflake-sm.webp",
+    cut: "/images/collection/snowflake.webp",
+    ratio: 0.82,
+    size: 15.7,
+    inLineUp: true,
+    gallery: ["/images/photos/dsc08026.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
+    features: [
+      { title: "Forgiving", desc: "Miss a watering and it will wait for you." },
+      { title: "Potted in Bengaluru", desc: "Settled in its pot before it reaches you." },
+      { title: "Care guide included", desc: "Simple tips for light, water and the first week." },
+    ],
+  },
+  {
+    id: "lawyers-tongue",
+    name: "Lawyer\u2019s Tongue",
+    stockName: "Lawyer's Tongue", // as spelled in the billing app
+    category: "plants",
+    price: null,
+    tagline: "Dark, sculptural, happy in a quieter corner.",
+    light: "Bright or partly shaded",
+    water: "When the soil is fully dry",
+    image: "/images/collection/gasteria-sm.webp",
+    cut: "/images/collection/gasteria.webp",
+    ratio: 0.91,
+    size: 14.0,
+    inLineUp: true,
+    gallery: ["/images/photos/dsc07952.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
+    features: [
+      { title: "Forgiving", desc: "Miss a watering and it will wait for you." },
+      { title: "Potted in Bengaluru", desc: "Settled in its pot before it reaches you." },
+      { title: "Care guide included", desc: "Simple tips for light, water and the first week." },
+    ],
+  },
+  {
+    id: "aloe-haworthioides",
+    name: "Aloe Haworthioides",
+    stockName: "Aloe Haworthiodes", // as spelled in the billing app
+    category: "plants",
+    price: null,
+    tagline: "A fine burst of leaves with soft white teeth.",
+    light: "Bright, indirect light",
+    water: "When the soil is fully dry",
+    image: "/images/collection/lace-sm.webp",
+    cut: "/images/collection/lace.webp",
+    ratio: 0.87,
+    size: 15.0,
+    inLineUp: true,
+    gallery: ["/images/photos/dsc07996.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
+    features: [
+      { title: "Forgiving", desc: "Miss a watering and it will wait for you." },
+      { title: "Potted in Bengaluru", desc: "Settled in its pot before it reaches you." },
+      { title: "Care guide included", desc: "Simple tips for light, water and the first week." },
+    ],
+  },
+  {
+    id: "burros-tail",
+    name: "Burro\u2019s Tail",
+    category: "plants",
+    price: null,
+    tagline: "Plump little beads on every stem.",
+    light: "Bright, with some soft sun",
+    water: "When the soil is fully dry",
+    image: "/images/collection/burro-sm.webp",
+    cut: "/images/collection/burro.webp",
+    ratio: 0.788,
+    size: 15.7,
+    inLineUp: false,
+    gallery: ["/images/photos/dsc08056.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
+    features: [
+      { title: "Forgiving", desc: "Miss a watering and it will wait for you." },
+      { title: "Potted in Bengaluru", desc: "Settled in its pot before it reaches you." },
+      { title: "Care guide included", desc: "Simple tips for light, water and the first week." },
+    ],
+  },
+  {
+    id: "desert-cactus",
+    name: "Ball Cactus",
+    category: "plants",
+    price: 599,
+    tagline: "Sculptural. Tough. Impossible to ignore.",
+    light: "A sunny corner",
+    water: "A sip every two weeks",
+    image: "/images/collection/cactus-sm.webp",
+    cut: "/images/collection/cactus.webp",
+    ratio: 0.908,
+    size: 13.5,
+    inLineUp: false,
+    gallery: ["/images/photos/dsc07934.webp"],
+    colors: [{ name: "Terracotta", hex: "#CB8264" }],
+    features: [
+      { title: "Nearly unkillable", desc: "Perfect for first-time plant parents." },
+      { title: "Statement form", desc: "Architecture for your shelf." },
+      { title: "Minimal water", desc: "A sip every two weeks is enough." },
+      { title: "Sun lover", desc: "Loves a bright corner." },
+    ],
+  },
+];
+
+/** Kits, gift sets and miniatures: a separate shelf with its own page. */
+export const sets = [
+  {
     id: "build-a-garden",
     name: "Build-a-Garden Kit",
     category: "kits",
@@ -81,8 +259,11 @@ export const products = [
     monthly: 108,
     badge: "New",
     tagline: "Pot, soil, plant, crystals — just add you.",
-    image: "/images/DSC08049.jpg",
-    gallery: ["/images/DSC08049.jpg", "/images/DSC08056.jpg", "/images/DSC08062.jpg"],
+    image: "/images/collection/garden-sm.webp",
+    cut: "/images/collection/garden.webp",
+    ratio: 1.19, // cut-out width / height
+    size: 17, // relative height on the shelf
+    gallery: ["/images/photos/img-7932.webp", "/images/photos/img-1092.webp"],
     colors: [
       { name: "Natural", hex: "#C4A882" },
       { name: "Sage", hex: "#8FA68A" },
@@ -103,8 +284,11 @@ export const products = [
     monthly: 125,
     badge: null,
     tagline: "Curate your own miniature landscape.",
-    image: "/images/DSC08065.jpg",
-    gallery: ["/images/DSC08065.jpg", "/images/DSC08070.jpg", "/images/DSC08072.jpg"],
+    image: "/images/collection/studio-sm.webp",
+    cut: "/images/collection/studio.webp",
+    ratio: 1.395, // cut-out width / height
+    size: 16, // relative height on the shelf
+    gallery: ["/images/photos/dsc07966.webp"],
     colors: [
       { name: "Terracotta", hex: "#C47A4A" },
       { name: "White", hex: "#F5F2EB" },
@@ -125,8 +309,11 @@ export const products = [
     monthly: 33,
     badge: "Handmade",
     tagline: "A tiny figure for your plant world.",
-    image: "/images/IMG_0814.PNG",
-    gallery: ["/images/IMG_0814.PNG", "/images/IMG_1092.PNG", "/images/IMG_7932.PNG"],
+    image: "/images/collection/clay-sm.webp",
+    cut: "/images/collection/clay.webp",
+    ratio: 0.985, // cut-out width / height
+    size: 10, // relative height on the shelf
+    gallery: ["/images/photos/dsc08072.webp", "/images/photos/dsc08070.webp"],
     colors: [
       { name: "Clay", hex: "#C4A882" },
       { name: "Warm white", hex: "#F0EBE3" },
@@ -147,8 +334,11 @@ export const products = [
     monthly: 62,
     badge: null,
     tagline: "Three miniatures. Infinite shelf stories.",
-    image: "/images/IMG_6456.jpg",
-    gallery: ["/images/IMG_6456.jpg", "/images/IMG_6461.JPG", "/images/IMG_6546.jpg"],
+    image: "/images/collection/tiny-sm.webp",
+    cut: "/images/collection/tiny.webp",
+    ratio: 2.367, // cut-out width / height
+    size: 8, // relative height on the shelf
+    gallery: ["/images/photos/dsc08010.webp", "/images/photos/dsc08056.webp"],
     colors: [
       { name: "Earth", hex: "#8B6914" },
       { name: "Mist", hex: "#C5C9C3" },
@@ -169,8 +359,11 @@ export const products = [
     monthly: 183,
     badge: "Best gift",
     tagline: "Plant + kit + miniature — thoughtfully curated.",
-    image: "/images/DSC08077.jpg",
-    gallery: ["/images/DSC08077.jpg", "/images/IMG_6550.jpg", "/images/IMG_6567.jpg"],
+    image: "/images/collection/bundle-sm.webp",
+    cut: "/images/collection/bundle.webp",
+    ratio: 0.731, // cut-out width / height
+    size: 24, // relative height on the shelf
+    gallery: ["/images/photos/dsc08077.webp"],
     colors: [
       { name: "Classic", hex: "#002A25" },
       { name: "Warm", hex: "#C4A882" },
@@ -191,8 +384,11 @@ export const products = [
     monthly: 150,
     badge: null,
     tagline: "Two plants. One story. Instant calm.",
-    image: "/images/DSC07934.jpg",
-    gallery: ["/images/DSC07934.jpg", "/images/DSC07941.jpg", "/images/DSC07942.jpg"],
+    image: "/images/collection/windowsill-sm.webp",
+    cut: "/images/collection/windowsill.webp",
+    ratio: 0.795, // cut-out width / height
+    size: 20, // relative height on the shelf
+    gallery: ["/images/photos/dsc08028.webp", "/images/photos/dsc08033.webp"],
     colors: [
       { name: "Pair A", hex: "#5C6B4A" },
       { name: "Pair B", hex: "#C47A4A" },
@@ -206,3 +402,10 @@ export const products = [
     ],
   },
 ];
+
+export const products = [...plants, ...sets];
+/** Billing-app listings without a studio photo have no page of their own. */
+export const pathFor = (item) => {
+  if (item.fromStock) return "/shop";
+  return item.category === "plants" ? `/product/${item.id}` : `/sets/${item.id}`;
+};

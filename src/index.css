@@ -3,44 +3,25 @@
 @tailwind utilities;
 
 :root {
-  --cream: #f7f5f0;
-  --forest: #002a25;
-  /* Motion curves (Emil Kowalski) — stronger than built-in CSS easings */
+  --gutter: clamp(20px, 3.4vw, 52px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-move: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 html {
   scroll-behavior: smooth;
+  background: #f4f5f3;
 }
 
-html,
-body,
-#root {
+body {
   margin: 0;
-  min-height: 100%;
-  background: var(--cream);
-  font-family: "Space Grotesk", system-ui, sans-serif;
+  background: #f4f5f3;
+  color: #0c1714;
+  font-family: "Mona Sans", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-/* Thin, brand-tinted scrollbar */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 42, 37, 0.25) transparent;
-}
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-*::-webkit-scrollbar-thumb {
-  background: rgba(0, 42, 37, 0.2);
-  border-radius: 999px;
-}
-*::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 42, 37, 0.35);
 }
 
 ::selection {
@@ -48,108 +29,313 @@ body,
   color: #fff;
 }
 
+:focus-visible {
+  outline: 2px solid #002a25;
+  outline-offset: 3px;
+}
+
+@layer components {
+  /* The one page grid. Nav, content and footer all share this edge. */
+  .wrap {
+    width: 100%;
+    max-width: 1680px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* The one vertical rhythm. */
+  .section {
+    padding-block: clamp(72px, 9vw, 144px);
+  }
+  .page-top {
+    padding-top: clamp(136px, 15vw, 208px);
+  }
+
+  .title-xl,
+  .title-lg,
+  .title-md {
+    font-stretch: 118%;
+    font-weight: 560;
+    text-wrap: balance;
+  }
+  .title-xl {
+    font-size: clamp(2.5rem, 5.6vw, 5.25rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    word-spacing: 0.05em;
+  }
+  .title-lg {
+    font-size: clamp(1.875rem, 3.5vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.033em;
+    word-spacing: 0.05em;
+  }
+  .title-md {
+    font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
+    line-height: 1.25;
+    letter-spacing: -0.018em;
+  }
+  .lede {
+    font-size: clamp(1.0625rem, 1.3vw, 1.25rem);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    color: #5f6a66;
+    text-wrap: pretty;
+  }
+
+  .panel {
+    background: #fff;
+    border-radius: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 48px;
+    padding-inline: 1.375rem;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    font-weight: 540;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.16s var(--ease-out);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: #002a25;
+    color: #fff;
+  }
+  .btn-light {
+    background: #fff;
+    color: #0c1714;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+      background: #0b3d36;
+    }
+    .btn-light:hover {
+      background: #e9ece8;
+    }
+  }
+
+  .field {
+    width: 100%;
+    height: 48px;
+    padding-inline: 14px;
+    border-radius: 12px;
+    background: #f4f5f3;
+    font-size: 16px; /* smaller makes iPhones zoom in */
+    transition: box-shadow 0.2s ease;
+  }
+  .field:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 1.5px #0c1714;
+  }
+  .field[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 1.5px #a3341f;
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    text-decoration-color: currentColor;
+    transition: opacity 0.2s ease;
+  }
+  .link:hover {
+    opacity: 0.6;
+  }
+}
+
 @layer utilities {
+  /* Glass nav. The variables come from .nav, which knows what is behind it. */
+  .nav-glass {
+    border-radius: 14px;
+    background: var(--glass);
+    box-shadow:
+      inset 0 0 0 1px var(--glass-line),
+      inset 0 1px 0 var(--glass-shine),
+      0 10px 30px -18px rgba(6, 8, 7, 0.45);
+    -webkit-backdrop-filter: blur(22px) saturate(1.5);
+    backdrop-filter: blur(22px) saturate(1.5);
+    transition: background-color 0.35s ease;
+  }
+  .tnum {
+    /* Mona Sans slashes its tabular zero, which reads badly in prices */
+    font-variant-numeric: lining-nums;
+  }
+  .scrollbar-hide {
+    scrollbar-width: none;
+  }
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
-  .scrollbar-hide {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+}
 
-  /* Subtle film-grain overlay for depth */
-  .grain::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-    opacity: 0.025;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' /%3E%3C/svg%3E");
+.nav {
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-line: rgba(12, 23, 20, 0.07);
+  --glass-shine: rgba(255, 255, 255, 0.8);
+  color: #0c1714;
+  transition: color 0.35s ease;
+}
+.nav[data-on="dark"] {
+  --glass: rgba(58, 72, 66, 0.38);
+  --glass-line: rgba(255, 255, 255, 0.16);
+  --glass-shine: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+.nav img {
+  transition: filter 0.35s ease;
+}
+.nav[data-on="dark"] img {
+  filter: brightness(1.75); /* lifts the green tile off the dark */
+}
+.nav-sheet {
+  /* the open menu holds more text, so it is less see-through */
+  --glass: rgba(255, 255, 255, 0.82);
+}
+.nav[data-on="dark"] .nav-sheet {
+  --glass: rgba(16, 24, 21, 0.78);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nav {
+    --glass: #fff;
   }
-
-  .text-balance {
-    text-wrap: balance;
-  }
-
-  /* Mesh-gradient wash used behind hero sections */
-  .mesh-cream {
-    background:
-      radial-gradient(60% 55% at 15% 10%, rgba(168, 213, 192, 0.35) 0%, transparent 60%),
-      radial-gradient(55% 50% at 90% 0%, rgba(196, 122, 74, 0.18) 0%, transparent 55%),
-      radial-gradient(50% 60% at 50% 110%, rgba(0, 42, 37, 0.08) 0%, transparent 60%),
-      #f7f5f0;
-  }
-
-  .glass {
-    background: rgba(247, 245, 240, 0.72);
-    backdrop-filter: saturate(140%) blur(14px);
-    -webkit-backdrop-filter: saturate(140%) blur(14px);
-  }
-
-  /* Frosted translucent card for the elevated look */
-  .glass-card {
-    background: rgba(255, 255, 255, 0.55);
-    backdrop-filter: saturate(135%) blur(18px);
-    -webkit-backdrop-filter: saturate(135%) blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-  }
-
-  /* Tabular figures so changing numbers don't jitter */
-  .tnum {
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Smooth hover-lift for interactive cards. Hover gated to real pointers
-     so touch taps don't trigger a stuck hover state. */
-  .lift {
-    transition:
-      transform 0.45s var(--ease-out),
-      box-shadow 0.45s var(--ease-out);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .lift:hover {
-      transform: translateY(-6px);
-    }
-  }
-
-  /* Pressable feedback: subtle lift on hover (pointer only), scale on press. */
-  .press {
-    transition:
-      transform 0.16s var(--ease-out),
-      box-shadow 0.3s var(--ease-out),
-      background-color 0.25s ease;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .press:hover {
-      transform: translateY(-2px);
-    }
-  }
-  .press:active {
-    transform: scale(0.97);
+  .nav[data-on="dark"] {
+    --glass: #141c19;
   }
 }
 
-/* Buttery default for common interactive elements — explicit properties,
-   never `all` (which would also animate layout props). */
-a,
-button {
+/* Stage: products stand on one line and move between line-up and close-up */
+.stage-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 100%;
   transition:
-    color 0.25s ease,
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    box-shadow 0.3s var(--ease-out),
-    transform 0.2s var(--ease-out);
+    transform 0.9s var(--ease-move),
+    opacity 0.45s ease;
+  will-change: transform;
+}
+.stage[data-close] .stage-item {
+  /* from the moving row to the close-up in one glide */
+  transition:
+    transform 0.9s var(--ease-move),
+    translate 0.9s var(--ease-move),
+    opacity 0.45s ease;
+}
+.stage-item::before {
+  /* contact shadow */
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 8%;
+  bottom: -2.5%;
+  height: 7%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(12, 23, 20, 0.3), transparent 100%);
+}
+.stage-item img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-/* Scroll-reveal: hidden until .is-visible is added by IntersectionObserver */
+/* Light hero: --x, --y and --r are written every frame by LightHero.jsx */
+.light-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 50%) 50%;
+}
+.light-beam {
+  --beam: radial-gradient(
+    circle var(--r, 0px) at var(--x, 56%) var(--y, 37%),
+    #000 0%, #000 34%, rgba(0, 0, 0, 0.72) 54%, rgba(0, 0, 0, 0.34) 72%, rgba(0, 0, 0, 0.1) 87%, transparent 100%
+  );
+  -webkit-mask-image: var(--beam);
+  mask-image: var(--beam);
+}
+.light-glow {
+  background: radial-gradient(
+    circle calc(var(--r, 0px) * 1.2) at var(--x, 56%) var(--y, 37%),
+    rgba(240, 243, 228, 0.09), rgba(240, 243, 228, 0.03) 48%, transparent 74%
+  );
+}
+.light-ground {
+  /* keeps the text readable when the light passes behind it */
+  background:
+    linear-gradient(to top, rgba(6, 8, 7, 0.94), rgba(6, 8, 7, 0.62) 20%, transparent 46%),
+    linear-gradient(to bottom, rgba(6, 8, 7, 0.72), transparent 34%);
+}
+.light-word {
+  animation: light-word 0.95s var(--ease-out) both;
+}
+@keyframes light-word {
+  from {
+    transform: translateY(108%);
+  }
+}
+.stone {
+  transition: transform 0.16s var(--ease-out);
+}
+.stone:active {
+  transform: scale(0.97);
+}
+.stone-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 54% 46% 51% 49% / 48% 54% 46% 52%;
+  background:
+    radial-gradient(70% 62% at 34% 27%, #ffffff, transparent 72%),
+    radial-gradient(85% 80% at 72% 80%, #d3dbd2, transparent 74%),
+    #e9ede8;
+  animation: stone 6.5s ease-in-out infinite alternate paused;
+}
+.stone:hover .stone-face,
+.stone:focus-visible .stone-face {
+  animation-play-state: running;
+}
+.stone:focus-visible {
+  outline: none;
+}
+.stone:focus-visible .stone-face {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+@keyframes stone {
+  40% {
+    border-radius: 49% 51% 46% 54% / 53% 47% 54% 46%;
+  }
+  100% {
+    border-radius: 47% 53% 54% 46% / 52% 46% 53% 48%;
+  }
+}
+.rosette {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background-image: url("/images/hero/rosettes.webp");
+  background-size: 400% 200%;
+  will-change: transform, opacity;
+}
+
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(16px);
   transition:
-    opacity 0.6s var(--ease-out),
-    transform 0.6s var(--ease-out);
-  will-change: opacity, transform;
+    opacity 0.7s var(--ease-out),
+    transform 0.7s var(--ease-out);
 }
 .reveal.is-visible {
   opacity: 1;
@@ -163,13 +349,13 @@ button {
   .reveal {
     opacity: 1;
     transform: none;
-    transition: none;
   }
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
   }
 }
 

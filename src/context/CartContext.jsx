@@ -96,6 +96,12 @@ export function CartProvider({ children }) {
     );
   }, []);
 
+  /** Brings saved prices up to date: [{ id, price }]. */
+  const setPrices = useCallback((prices) => {
+    const now = new Map(prices.map((p) => [p.id, p.price]));
+    setItems((prev) => prev.map((i) => (now.has(i.id) ? { ...i, price: now.get(i.id) } : i)));
+  }, []);
+
   const clearCart = useCallback(() => setItems([]), []);
 
   const count = useMemo(
@@ -120,6 +126,7 @@ export function CartProvider({ children }) {
       addToCart,
       removeFromCart,
       updateQuantity,
+      setPrices,
       clearCart,
     }),
     [
@@ -133,6 +140,7 @@ export function CartProvider({ children }) {
       addToCart,
       removeFromCart,
       updateQuantity,
+      setPrices,
       clearCart,
     ]
   );
@@ -153,3 +161,6 @@ export function formatINR(amount) {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+/** Pieces without a price yet are sold by asking. */
+export const priceText = (amount) => (amount == null ? "Ask for price" : formatINR(amount));

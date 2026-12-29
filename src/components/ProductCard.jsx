@@ -1,115 +1,74 @@
 import { useState } from "react";
-import { useCart, formatINR } from "../context/CartContext.jsx";
+import { Link } from "react-router-dom";
+import { useCart, priceText } from "../context/CartContext.jsx";
+import { pathFor } from "../data/products.js";
+import { Check, Plus } from "./Icons.jsx";
 
-export default function ProductCard({ product, onQuickLook }) {
+/** Cut-outs keep their relative size, so a small piece looks small next to a big one. */
+const cutHeight = ({ category, size }) =>
+  `${category === "plants" ? (size / 16.6) * 92 : 46 + ((size - 8) / 16) * 46}%`;
+
+export default function ProductCard({ product }) {
   const { addToCart } = useCart();
-  const [hover, setHover] = useState(false);
   const [added, setAdded] = useState(false);
+  const asking = product.price == null;
 
-  const gallery = product.gallery?.length ? product.gallery : [product.image];
-  const altImage = gallery[1] || gallery[0];
-
-  const handleAdd = (e) => {
-    e.stopPropagation();
+  const add = () => {
     addToCart(product);
     setAdded(true);
-    setTimeout(() => setAdded(false), 1400);
+    setTimeout(() => setAdded(false), 1600);
   };
 
   return (
-    <article
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      className="group lift flex flex-col overflow-hidden rounded-6xl bg-white/80 shadow-soft ring-1 ring-black/[0.04] hover:shadow-lift"
-    >
-      {/* Media */}
-      <button
-        type="button"
-        onClick={() => onQuickLook(product)}
-        className="relative block aspect-square overflow-hidden rounded-[2.1rem] m-2.5 mb-0 bg-cream-50"
-        aria-label={`Quick look at ${product.name}`}
-      >
-        <img
-          src={gallery[0]}
-          alt={product.name}
-          loading="lazy"
-          className={`absolute inset-0 h-full w-full object-cover transition duration-[420ms] ease-spring ${
-            hover ? "opacity-0 scale-105" : "opacity-100 scale-100"
-          }`}
-        />
-        <img
-          src={altImage}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          className={`absolute inset-0 h-full w-full object-cover transition duration-[420ms] ease-spring ${
-            hover ? "opacity-100 scale-100" : "opacity-0 scale-105"
-          }`}
-        />
-
-        {product.badge && (
-          <span className="absolute left-3 top-3 rounded-full bg-white/80 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-forest backdrop-blur-md shadow-soft">
-            {product.badge}
-          </span>
+    <article className="group relative">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-media bg-white">
+        {product.cut ? (
+          <div className="absolute inset-x-[9%] bottom-[14%] top-[10%] flex items-end justify-center">
+            <img
+              src={product.cut}
+              alt=""
+              loading="lazy"
+              className="max-w-full object-contain object-bottom transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              style={{ height: cutHeight(product), transformOrigin: "50% 100%" }}
+            />
+          </div>
+        ) : product.image ? (
+          <img src={product.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <p className="title-md absolute inset-x-5 bottom-5 text-mute">{product.name}</p>
         )}
+      </div>
 
-        <span
-          className={`absolute inset-x-3 bottom-3 rounded-full bg-ink/70 py-2.5 text-center text-xs font-medium text-white backdrop-blur-md transition duration-500 ease-spring ${
-            hover ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"
+      <div className="mt-4 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-medium">
+            {product.fromStock ? (
+              product.name
+            ) : (
+              <Link to={pathFor(product)} className="after:absolute after:inset-0 after:rounded-media">{product.name}</Link>
+            )}
+          </h3>
+          {product.tagline && <p className="mt-0.5 line-clamp-2 text-[15px] text-mute max-sm:hidden">{product.tagline}</p>}
+          {asking && <p className="mt-0.5 text-sm text-mute sm:hidden">Ask for price</p>}
+        </div>
+        <p className={`shrink-0 text-right max-sm:text-[15px] ${asking ? "text-mute max-sm:hidden" : ""}`}>
+          {product.mrp > product.price && <s className="mr-2 text-mute max-sm:block max-sm:mr-0">{priceText(product.mrp)}</s>}
+          {priceText(product.price)}
+        </p>
+      </div>
+
+      {!asking && (
+        <button
+          type="button"
+          onClick={add}
+          aria-label={`Add ${product.name} to bag`}
+          className={`absolute right-2.5 top-2.5 z-10 grid h-11 w-11 place-items-center rounded-panel transition-colors ${
+            added ? "bg-forest text-white" : "bg-stage text-ink hover:bg-forest hover:text-white"
           }`}
         >
-          Quick look
-        </span>
-      </button>
-
-      {/* Body */}
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base font-semibold tracking-tight text-ink">
-            {product.name}
-          </h3>
-          <div className="flex -space-x-1 shrink-0 pt-1">
-            {product.colors.slice(0, 3).map((c) => (
-              <span
-                key={c.name}
-                className="h-3.5 w-3.5 rounded-full border-2 border-white shadow-soft"
-                style={{ backgroundColor: c.hex }}
-                title={c.name}
-              />
-            ))}
-          </div>
-        </div>
-
-        <p className="mt-1 text-sm text-black/45 leading-snug line-clamp-2">
-          {product.tagline}
-        </p>
-
-        <div className="mt-auto pt-4">
-          <p className="text-sm text-ink tnum">
-            <span className="font-semibold">{formatINR(product.price)}</span>
-            <span className="text-black/35"> · {formatINR(product.monthly)}/mo*</span>
-          </p>
-
-          <div className="mt-3 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onQuickLook(product)}
-              className="flex-1 rounded-full border border-black/10 py-2.5 text-sm font-medium text-ink press hover:bg-black/[0.04]"
-            >
-              Details
-            </button>
-            <button
-              type="button"
-              onClick={handleAdd}
-              className={`flex-1 rounded-full py-2.5 text-sm font-medium text-white press ${
-                added ? "bg-forest-500" : "bg-forest hover:bg-forest-600 hover:shadow-glow"
-              }`}
-            >
-              {added ? "Added ✓" : "Add"}
-            </button>
-          </div>
-        </div>
-      </div>
+          {added ? <Check /> : <Plus />}
+        </button>
+      )}
     </article>
   );
 }

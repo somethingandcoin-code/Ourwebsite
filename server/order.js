@@ -1,0 +1,101 @@
+import { plants, sets } from "../src/data/products.js";
+import { byName, livePrice, priced, stockKey, tidyName } from "../src/lib/pricing.js";
+
+export const GIFT_WRAP_FROM = 1500; // rupees, same as FREE_GIFT_THRESHOLD in CartContext
+
+/** A problem the customer can read and act on. */
+export class OrderError extends Error {
+  constructor(message, { status = 400, ...extra } = {}) {
+    super(message);
+    this.status = status;
+    this.extra = extra;
+  }
+}
+
+/** Every listing in the billing app, sold out ones included. */
+export async function loadStock() {
+  const url = process.env.VITE_SUPABASE_URL;
+  const key = process.env.VITE_SUPABASE_ANON_KEY;
+  const res = await fetch(`${url}/rest/v1/Product?select=id,name,price,quantity&order=name`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!res.ok) throw new Error(`Stock lookup failed: ${res.status}`);
+  return res.json();
+}
+
+const curated = new Map([...plants, ...sets].map((p) => [p.id, p]));
+
+/** Works out each line from our own data. Only ids, finishes and quantities come from the browser. */
+export function priceLines(items, stock) {
+  if (!Array.isArray(items) || !items.length) throw new OrderError("Your bag is empty.");
+  if (items.length > 30) throw new OrderError("That's a big order. Please send it to us on WhatsApp.");
+  const live = byName(stock.filter((p) => p.quantity > 0));
+  const all = byName(stock);
+  const ids = new Map(stock.map((p) => [String(p.id), p]));
+  const wanted = new Map(); // the same plant in two finishes shares one stock count
+
+  return items.map(({ id, color, quantity }) => {
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) throw new OrderError("Please check the quantities in your bag.");
+    const item = curated.get(id);
+    const listing = item ? live.get(stockKey(item)) || all.get(stockKey(item)) : ids.get(String(id));
+    if (!item && !listing) throw new OrderError("Something in your bag is no longer sold. Please remove it and try again.", { status: 409 });
+    const name = item?.name || tidyName(listing.name);
+
+    if (listing) {
+      const total = (wanted.get(listing.id) || 0) + quantity;
+      wanted.set(listing.id, total);
+      const left = Math.max(0, listing.quantity);
+      if (left === 0) throw new OrderError(`${name} has just sold out. Please remove it to continue.`, { status: 409 });
+      if (total > left) throw new OrderError(`We only have ${left} of ${name} left. Please lower the quantity.`, { status: 409 });
+    }
+    const price = item ? livePrice(item, listing) : priced(listing.price);
+    if (price == null) throw new OrderError(`${name} has no price online yet. Please ask us on WhatsApp.`, { status: 409 });
+    const finish = item?.colors.length > 1 ? item.colors.find((c) => c.name === color)?.name : undefined;
+    return { id: String(id), name, finish, quantity, price, paise: Math.round(price * 100) * quantity };
+  });
+}
+
+const clean = (v, max) =>
+  String(v ?? "").replace(/[^\u0020-\uD7FF\uE000-\uFFFD]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+
+export function readCustomer(input = {}) {
+  const c = {
+    name: clean(input.name, 80),
+    phone: String(input.phone ?? "").replace(/\D/g, "").replace(/^(?:0|91)(?=\d{10}$)/, ""),
+    email: clean(input.email, 120),
+    address: clean(input.address, 250),
+    city: clean(input.city, 60),
+    pin: String(input.pin ?? "").replace(/\s/g, ""),
+    note: clean(input.note, 250),
+  };
+  const fields = {};
+  if (c.name.length < 2) fields.name = "Enter a name";
+  if (!/^[6-9]\d{9}$/.test(c.phone)) fields.phone = "Enter a 10-digit mobile number";
+  if (c.email && !/^\S+@\S+\.\S+$/.test(c.email)) fields.email = "Check this email address";
+  if (c.address.length < 8) fields.address = "Enter the full address";
+  if (c.city.length < 2) fields.city = "Enter a city";
+  if (!/^[1-9]\d{5}$/.test(c.pin)) fields.pin = "Enter a 6-digit PIN code";
+  if (Object.keys(fields).length) throw new OrderError("Please check the highlighted details.", { fields });
+  return c;
+}
+
+/** What you see on the payment in the Razorpay dashboard. Razorpay allows 15 notes of 256 characters. */
+export function orderNotes(lines, customer, total) {
+  const rows = [""];
+  for (const l of lines) {
+    const text = `${l.quantity} x ${l.name}${l.finish ? ` (${l.finish})` : ""} @ Rs ${l.price}`.slice(0, 200);
+    if (rows.at(-1) && rows.at(-1).length + text.length + 2 > 250) rows.push("");
+    rows[rows.length - 1] += (rows.at(-1) ? "; " : "") + text;
+  }
+  if (rows.length > 8) throw new OrderError("That's a big order. Please send it to us on WhatsApp.");
+  return {
+    ...Object.fromEntries(rows.map((r, i) => [rows.length > 1 ? `items_${i + 1}` : "items", r])),
+    name: customer.name,
+    phone: customer.phone,
+    ...(customer.email && { email: customer.email }),
+    address: customer.address,
+    city: `${customer.city} ${customer.pin}`,
+    ...(customer.note && { note: customer.note }),
+    gift_wrap: total >= GIFT_WRAP_FROM * 100 ? "Yes, complimentary" : "No",
+  };
+}

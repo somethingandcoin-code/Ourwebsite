@@ -22,6 +22,14 @@ export default function Reveal({
       setVisible(true);
       return;
     }
+    // Reveal immediately if the element is already within (or above) the
+    // viewport on mount — on a direct page load the observer's first async
+    // callback can miss above-the-fold content, leaving it stuck hidden.
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    if (el.getBoundingClientRect().top < vh * 0.95) {
+      setVisible(true);
+      return;
+    }
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
