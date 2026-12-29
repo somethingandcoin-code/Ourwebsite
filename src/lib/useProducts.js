@@ -17,6 +17,11 @@ export function useProducts() {
     let cancelled = false;
 
     async function load() {
+      if (!supabase) {
+        setError("The stock database isn't connected");
+        setLoading(false);
+        return;
+      }
       const { data, error: err } = await supabase
         .from("Product")
         .select("id, name, description, barcode, price, mrp, discountPercent, category, quantity, imagePath, tags")
