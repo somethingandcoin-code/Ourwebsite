@@ -5,10 +5,11 @@ import { pathFor } from "../data/products.js";
 import { Check, Plus } from "./Icons.jsx";
 
 /** Cut-outs keep their relative size, so a small piece looks small next to a big one. */
-const cutHeight = ({ category, size }) =>
-  `${category === "plants" ? (size / 16.6) * 92 : 46 + ((size - 8) / 16) * 46}%`;
+const cutHeight = ({ category, size }, square) =>
+  `${(category === "plants" ? (size / 16.6) * 92 : 46 + ((size - 8) / 16) * 46) * (square ? 1.25 : 1)}%`;
 
-export default function ProductCard({ product }) {
+/** `square` suits low, wide pieces such as pots. The cut-out stays the same size on the page. */
+export default function ProductCard({ product, square = false }) {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
   const asking = product.soldOut || product.price == null; // nothing to add to the bag
@@ -21,15 +22,15 @@ export default function ProductCard({ product }) {
 
   return (
     <article className="group relative">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-media bg-white">
+      <div className={`relative overflow-hidden rounded-media bg-white ${square ? "aspect-square" : "aspect-[4/5]"}`}>
         {product.cut ? (
-          <div className="absolute inset-x-[9%] bottom-[14%] top-[10%] flex items-end justify-center max-sm:bottom-[8%] max-sm:top-[22%]">
+          <div className={`absolute inset-x-[9%] bottom-[14%] top-[10%] flex items-end justify-center max-sm:bottom-[8%] ${square ? "max-sm:top-[32%]" : "max-sm:top-[22%]"}`}>
             <img
               src={product.cut}
               alt=""
               loading="lazy"
               className="max-w-full object-contain object-bottom transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-              style={{ height: cutHeight(product), transformOrigin: "50% 100%" }}
+              style={{ height: cutHeight(product, square), transformOrigin: "50% 100%" }}
             />
           </div>
         ) : product.image ? (

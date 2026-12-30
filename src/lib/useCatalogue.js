@@ -5,7 +5,7 @@ import studio from "../data/studioPhotos.js";
 import { byName, known, livePrice, nameKey, priced, stockKey, tidyName } from "./pricing.js";
 import { useProducts } from "./useProducts.js";
 
-/** Our studio image of the plant if there is one, or its billing photo (uploads are several MB, so our small copy first). */
+/** Our studio image of the item if there is one, or its billing photo (uploads are several MB, so our small copy first). */
 function picture(url) {
   const id = url?.split("/").pop().replace(/\.\w+$/, "");
   if (studio[id]) {
@@ -35,7 +35,7 @@ const fromStock = (p) => ({
 const isSet = (p) => /\bset\b/i.test(p.name);
 const notSucculent = (p) => /cryptanthus/i.test(p.name);
 
-/** The same plant is sometimes entered twice in the billing app. Show it once, with a price if either has one. */
+/** The same item is sometimes entered twice in the billing app. Show it once, with a price if either has one. */
 function once(list) {
   const seen = new Map();
   for (const p of list) {
@@ -63,7 +63,7 @@ export function useCatalogue() {
       sets: sets.map(withStock),
       extraPlants: once(green.filter((p) => !isSet(p) && !notSucculent(p))),
       extraSets: green.filter(isSet),
-      extraOther: extra.filter((p) => p.category !== "plants" || notSucculent(p)),
+      extraOther: once(extra.filter((p) => p.category !== "plants" || notSucculent(p))),
       loading,
       error,
     };

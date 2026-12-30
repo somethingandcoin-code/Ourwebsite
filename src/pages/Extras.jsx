@@ -44,7 +44,7 @@ export default function Extras() {
           {list.length ? (
             <>
             <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-9 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-14">
-              {list.filter((p) => p.image).map((p) => <ProductCard key={p.id} product={p} />)}
+              {list.filter((p) => p.image).map((p) => <ProductCard key={p.id} product={p} square />)}
             </div>
             <ul className="mt-14 grid gap-x-12 lg:grid-cols-2">
               {list.filter((p) => !p.image).map((p) => <StockRow key={p.id} product={p} />)}

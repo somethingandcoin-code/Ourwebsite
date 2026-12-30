@@ -6,6 +6,7 @@ import { useCart } from "../context/CartContext.jsx";
 const LINKS = [
   { to: "/shop", label: "Succulents" },
   { to: "/sets", label: "Sets" },
+  { to: "/extras", label: "Pots and miniatures" },
   { to: "/pots", label: "Custom pots" },
   { to: "/about", label: "About" },
   { to: "/care", label: "Care" },

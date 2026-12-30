@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { whatsapp, EMAIL } from "../lib/links.js";
 
 const LINKS = [
-  ["/shop", "Succulents"], ["/sets", "Sets"], ["/pots", "Custom pots"], ["/about", "About"], ["/care", "Care"], ["/benefits", "Benefits"],
+  ["/shop", "Succulents"], ["/sets", "Sets"], ["/extras", "Pots and miniatures"], ["/pots", "Custom pots"], ["/about", "About"], ["/care", "Care"], ["/benefits", "Benefits"],
 ];
 
 export default function Footer() {
