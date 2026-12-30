@@ -3,3 +3,6 @@ export const standing = ({ category, size }) => (category === "plants" ? (size /
 
 /** File name of a cut-out, which is how the picture data is keyed. */
 export const slugOf = (product) => product.cut?.split("/").pop().replace(".webp", "");
+
+/** A small copy of the cut-out for shelves, trays and pickers, where dozens show at once. */
+export const smallCut = (product) => `/images/shelf/${slugOf(product)}.webp`;

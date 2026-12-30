@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { useCatalogue } from "../lib/useCatalogue.js";
 import { useCart, formatINR, priceText } from "../context/CartContext.jsx";
 import { MOST, chosen, idea, miniSize, miniSpot, opening, parts, plantSize, read, room, sandColour, freeSpot, write } from "../lib/make.js";
-import { slugOf } from "../lib/size.js";
+import { slugOf, smallCut } from "../lib/size.js";
 import { create, creating } from "../lib/create.js";
 import { keepLayout } from "../lib/layouts.js";
 import { H, W, draw } from "../components/make/draw.js";
@@ -165,7 +165,7 @@ export default function Make() {
                         <Piece name={p.name} price={p.price} on={isOn(tab, p)} onClick={() => pick(tab, p)}>
                           {tab === "sands"
                             ? <span className="h-12 w-12 rounded-full" style={{ background: sandColour(p) }} />
-                            : <img src={tab === "plants" ? `/images/lift/${slugOf(p)}.webp` : p.cut} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />}
+                            : <img src={tab === "plants" ? `/images/lift/${slugOf(p)}.webp` : smallCut(p)} alt="" loading="lazy" className="max-h-full max-w-full object-contain" />}
                         </Piece>
                       </li>
                     ))}

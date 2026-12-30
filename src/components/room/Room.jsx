@@ -5,7 +5,7 @@ import { useCart, priceLabel, priceText } from "../../context/CartContext.jsx";
 import { useTray } from "../../context/TrayContext.jsx";
 import { pathFor } from "../../data/products.js";
 import { whatsapp } from "../../lib/links.js";
-import { standing } from "../../lib/size.js";
+import { smallCut, standing } from "../../lib/size.js";
 import { Check, Close, Left, Right } from "../Icons.jsx";
 
 /** Wall pictures: width / height, and where the top of each shelf is. */
@@ -150,12 +150,13 @@ export default function Room({ title, note, wall, items, next, controls }) {
                   type="button"
                   className="room-item"
                   aria-haspopup="dialog"
+                  data-first={x < size.w || undefined}
                   data-open={open?.product.id === product.id || undefined}
                   aria-label={`${product.name}, ${priceLabel(product)}${has(product.id) ? ", on your tray" : ""}`}
-                  style={{ left: x, width: w, height: h, top: shelves[row] * size.h - h + size.h * 0.004, "--late": `${Math.min(x / size.w, 1) * 260 + row * 50}ms` }}
+                  style={{ left: x, width: w, height: h, top: shelves[row] * size.h - h + size.h * 0.004, "--late": `${(x / size.w) * 260 + row * 50}ms` }}
                   onClick={(e) => setOpen({ product, button: e.currentTarget, rect: e.currentTarget.getBoundingClientRect() })}
                 >
-                  <img src={product.cut} alt="" loading="lazy" draggable={false} />
+                  <img src={smallCut(product)} alt="" loading={x < size.w * 1.6 ? "eager" : "lazy"} draggable={false} />
                   <span className="room-name">{product.name}</span>
                   <span className="room-ticket tnum" data-on={has(product.id) || undefined} style={{ top: h + size.h * (WOOD / 2 - 0.002) }}>
                     {has(product.id) ? <Check /> : product.price == null ? "Ask" : priceText(product.price)}
@@ -238,7 +239,7 @@ function ItemCard({ product, rect, button, onClose }) {
         <button ref={first} type="button" disabled={!on && full} className={`btn ${on ? "bg-stage" : "btn-primary"} disabled:opacity-50`}
           onClick={() => {
             if (on) return take(product.id);
-            fly(button.getBoundingClientRect(), product.cut);
+            fly(button.getBoundingClientRect(), smallCut(product));
             put(product);
             onClose();
           }}>

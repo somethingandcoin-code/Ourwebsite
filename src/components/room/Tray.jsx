@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useTray } from "../../context/TrayContext.jsx";
 import { formatINR } from "../../context/CartContext.jsx";
 import { linkFor } from "../../lib/make.js";
-import { standing } from "../../lib/size.js";
+import { smallCut, standing } from "../../lib/size.js";
 import { Close } from "../Icons.jsx";
 
 /** The tray you carry from room to room. Shown while browsing the shelves. */
@@ -30,7 +30,7 @@ export default function Tray() {
           {items.map((p) => (
             <li key={p.id} className="tray-thing">
               <button type="button" onClick={() => take(p.id)} aria-label={`Take ${p.name} off the tray`} title={p.name}>
-                <img src={p.cut} alt="" style={{ height: `${22 + standing(p) * 0.34}px` }} />
+                <img src={smallCut(p)} alt="" style={{ height: `${22 + standing(p) * 0.34}px` }} />
                 <span className="tray-off"><Close /></span>
               </button>
             </li>
