@@ -51,7 +51,7 @@ export function priceLines(items, stock) {
     const price = item ? livePrice(item, listing) : priced(listing.price);
     if (price == null) throw new OrderError(`${name} has no price online yet. Please ask us on WhatsApp.`, { status: 409 });
     const finish = item?.colors.length > 1 ? item.colors.find((c) => c.name === color)?.name : undefined;
-    return { id: String(id), name, finish, quantity, price, paise: Math.round(price * 100) * quantity };
+    return { id: String(id), listingId: listing ? String(listing.id) : null, name, finish, quantity, price, paise: Math.round(price * 100) * quantity };
   });
 }
 
@@ -79,17 +79,32 @@ export function readCustomer(input = {}) {
   return c;
 }
 
-/** What you see on the payment in the Razorpay dashboard. Razorpay allows 15 notes of 256 characters. */
-export function orderNotes(lines, customer, total) {
+/** Joins texts into as few notes as possible. */
+function pack(texts, glue) {
   const rows = [""];
-  for (const l of lines) {
-    const text = `${l.quantity} x ${l.name}${l.finish ? ` (${l.finish})` : ""} @ Rs ${l.price}`.slice(0, 200);
-    if (rows.at(-1) && rows.at(-1).length + text.length + 2 > 250) rows.push("");
-    rows[rows.length - 1] += (rows.at(-1) ? "; " : "") + text;
+  for (const text of texts) {
+    if (rows.at(-1) && rows.at(-1).length + glue.length + text.length > 250) rows.push("");
+    rows[rows.length - 1] += (rows.at(-1) ? glue : "") + text;
   }
-  if (rows.length > 8) throw new OrderError("That's a big order. Please send it to us on WhatsApp.");
+  return rows;
+}
+
+const ITEM_NOTES = 8; // the other 7 are the customer's
+
+/**
+ * What you see on the payment in the Razorpay dashboard. Razorpay allows 15 notes of 256 characters.
+ * "items" is for people. "stock" is the same list for the billing app, read back by readOrder.
+ */
+export function orderNotes(lines, customer, total) {
+  const stock = pack(lines.map((l) => [l.listingId || `web:${l.id}`, l.quantity, l.paise / l.quantity, l.finish || ""].join("*")), "|");
+  const rows = pack(lines.map((l) => `${l.quantity} x ${l.name}${l.finish ? ` (${l.finish})` : ""} @ Rs ${l.price}`.slice(0, 200)), "; ");
+  const room = ITEM_NOTES - stock.length;
+  if (room < 1) throw new OrderError("That's a big order. Please send it to us on WhatsApp.");
+  if (rows.length > room) rows.splice(room - 1, Infinity, `${lines.length} products in all. See the bill for the full list.`);
+  const named = (name, list) => Object.fromEntries(list.map((r, i) => [list.length > 1 ? `${name}_${i + 1}` : name, r]));
   return {
-    ...Object.fromEntries(rows.map((r, i) => [rows.length > 1 ? `items_${i + 1}` : "items", r])),
+    ...named("items", rows),
+    ...named("stock", stock),
     name: customer.name,
     phone: customer.phone,
     ...(customer.email && { email: customer.email }),
@@ -97,5 +112,30 @@ export function orderNotes(lines, customer, total) {
     city: `${customer.city} ${customer.pin}`,
     ...(customer.note && { note: customer.note }),
     gift_wrap: total >= GIFT_WRAP_FROM * 100 ? "Yes, complimentary" : "No",
+  };
+}
+
+/** Turns a paid Razorpay order back into what the billing app needs. Null if the website didn't make it. */
+export function readOrder(order, paymentId) {
+  const notes = order.notes || {};
+  const stock = Object.keys(notes).filter((k) => /^stock(_\d)?$/.test(k)).sort().map((k) => notes[k]).join("|");
+  if (!stock) return null;
+  return {
+    orderNumber: order.receipt,
+    razorpayOrderId: order.id,
+    razorpayPaymentId: paymentId,
+    customer: { name: notes.name, phone: notes.phone, email: notes.email, address: notes.address, city: notes.city, note: notes.note },
+    giftWrap: /^yes/i.test(notes.gift_wrap),
+    items: stock.split("|").map((row) => {
+      const [ref, qty, paise, finish] = row.split("*");
+      const web = ref.startsWith("web:");
+      return {
+        productId: web ? null : ref,
+        name: (web && curated.get(ref.slice(4))?.name) || "Removed from billing",
+        finish: finish || null,
+        qty: Number(qty),
+        price: Number(paise) / 100,
+      };
+    }),
   };
 }

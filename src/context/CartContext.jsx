@@ -164,3 +164,4 @@ export function formatINR(amount) {
 
 /** Pieces without a price yet are sold by asking. */
 export const priceText = (amount) => (amount == null ? "Ask for price" : formatINR(amount));
+export const priceLabel = (product) => (product.soldOut ? "Sold out" : priceText(product.price));

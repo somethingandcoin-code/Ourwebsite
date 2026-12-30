@@ -2,7 +2,7 @@ import { Fragment, useState } from "react";
 import { Link } from "react-router-dom";
 import { setCategories } from "../data/products.js";
 import { whatsapp } from "../lib/links.js";
-import { useCart, priceText } from "../context/CartContext.jsx";
+import { useCart, priceLabel } from "../context/CartContext.jsx";
 import Quantity from "./Quantity.jsx";
 import { Left, WhatsApp } from "./Icons.jsx";
 
@@ -28,7 +28,7 @@ export default function ProductPanel({ product, pager, back }) {
 
           <dl className="mt-8 grid grid-cols-[88px_1fr] items-center gap-y-3 text-[15px]">
             <dt className="text-mute">Price</dt>
-            <dd className="font-medium tnum">{priceText(product.price)}</dd>
+            <dd className="font-medium tnum">{priceLabel(product)}</dd>
             {facts.map(([k, v]) => (
               <Fragment key={k}><dt className="text-mute">{k}</dt><dd>{v}</dd></Fragment>
             ))}
@@ -57,14 +57,16 @@ export default function ProductPanel({ product, pager, back }) {
             </dd>
           </dl>
 
-          {product.price == null ? (
+          {product.soldOut || product.price == null ? (
             <a
-              href={whatsapp(`Hi Something & Co! Is the ${product.name} available, and what does it cost?`)}
+              href={whatsapp(product.soldOut
+                ? `Hi Something & Co! When will the ${product.name} be back?`
+                : `Hi Something & Co! Is the ${product.name} available, and what does it cost?`)}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary mt-8 w-full"
             >
-              <WhatsApp /> Ask about this plant
+              <WhatsApp /> {product.soldOut ? "Ask when it's back" : "Ask about this plant"}
             </a>
           ) : (
             <div className="mt-8 flex gap-2">

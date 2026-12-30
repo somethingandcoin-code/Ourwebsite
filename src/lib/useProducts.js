@@ -25,7 +25,6 @@ export function useProducts() {
       const { data, error: err } = await supabase
         .from("Product")
         .select("id, name, description, barcode, price, mrp, discountPercent, category, quantity, imagePath, tags")
-        .gt("quantity", 0) // only in-stock products
         .order("name");
 
       if (cancelled) return;

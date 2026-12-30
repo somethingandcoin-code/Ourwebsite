@@ -3,15 +3,19 @@ import { createHmac } from "node:crypto";
 import { beforeEach, test } from "node:test";
 import { GET, POST as checkout } from "../api/checkout.js";
 import { POST as verify } from "../api/verify.js";
+import { POST as webhook } from "../api/webhook.js";
 
 const SECRET = "not-a-real-secret";
 const customer = { name: "Test Person", phone: "+91 98765 43210", address: "12 Example Street, Indiranagar", city: "Bengaluru", pin: "560038" };
-let sent, stock, payment;
+const HOOK = "not-a-real-hook-secret";
+let sent, stock, payment, order, billing;
 
 beforeEach(() => {
-  Object.assign(process.env, { RAZORPAY_KEY_ID: "rzp_test_x", RAZORPAY_KEY_SECRET: SECRET, VITE_SUPABASE_URL: "https://db.test", VITE_SUPABASE_ANON_KEY: "k" });
+  Object.assign(process.env, { RAZORPAY_KEY_ID: "rzp_test_x", RAZORPAY_KEY_SECRET: SECRET, VITE_SUPABASE_URL: "https://db.test", VITE_SUPABASE_ANON_KEY: "k", RAZORPAY_WEBHOOK_SECRET: HOOK, BILLING_ORDERS_SECRET: "shared", BILLING_URL: "https://billing.test/" });
   sent = [];
   payment = { status: "captured", amount: 49800, currency: "INR" };
+  order = { id: "order_1", status: "paid", receipt: "SC-1", notes: [] };
+  billing = 201;
   stock = [
     { id: "a1", name: "donkey tail", price: 249, quantity: 3 },
     { id: "b2", name: "Moon Cactus", price: 149.5, quantity: 5 },
@@ -22,7 +26,9 @@ beforeEach(() => {
   globalThis.fetch = async (url, init) => {
     if (url.startsWith("https://db.test")) return Response.json(stock);
     const body = init.body && JSON.parse(init.body);
-    sent.push({ url, body });
+    sent.push({ url, body, ...(url.startsWith("https://billing.test") && { auth: init.headers.Authorization }) });
+    if (url.startsWith("https://billing.test")) return Response.json({}, { status: billing });
+    if (url.endsWith("/orders/order_1")) return Response.json(order);
     if (url.endsWith("/orders")) return Response.json({ id: "order_1", amount: body.amount, receipt: body.receipt });
     return Response.json(payment);
   };
@@ -97,5 +103,70 @@ test("collects a payment that is still waiting", async () => {
   payment.status = "authorized";
   const razorpay_signature = createHmac("sha256", SECRET).update("order_1|pay_1").digest("hex");
   await call(verify, { razorpay_order_id: "order_1", razorpay_payment_id: "pay_1", razorpay_signature });
-  assert.deepEqual(sent.at(-1), { url: "https://api.razorpay.com/v1/payments/pay_1/capture", body: { amount: 49800, currency: "INR" } });
+  assert.deepEqual(sent.find((s) => s.url.endsWith("/capture")), { url: "https://api.razorpay.com/v1/payments/pay_1/capture", body: { amount: 49800, currency: "INR" } });
+});
+
+const notify = async (event, { secret = HOOK, payload = { order: { entity: order }, payment: { entity: { id: "pay_1" } } } } = {}) => {
+  const body = JSON.stringify({ event, payload });
+  const headers = { "X-Razorpay-Signature": createHmac("sha256", secret).update(body).digest("hex") };
+  return (await webhook(new Request("http://x", { method: "POST", body, headers }))).status;
+};
+const toBilling = () => sent.filter((s) => s.url === "https://billing.test/api/website-orders");
+
+test("sends a paid order to billing, exactly as it was charged", async () => {
+  await buy([{ id: "donkey-tail", quantity: 2 }, { id: "b2", quantity: 1 }, { id: "jade-succulent", quantity: 1 }], 1146.5);
+  order.notes = sent[0].body.notes;
+  assert.equal(await notify("order.paid"), 200);
+  const [{ body, auth }] = toBilling();
+  assert.equal(auth, "Bearer shared");
+  assert.equal(body.test, true);
+  assert.deepEqual(body.items, [
+    { productId: "a1", name: "Removed from billing", finish: null, qty: 2, price: 249 },
+    { productId: "b2", name: "Removed from billing", finish: null, qty: 1, price: 149.5 },
+    { productId: null, name: "Jade Succulent", finish: null, qty: 1, price: 499 },
+  ]);
+  assert.deepEqual([body.razorpayOrderId, body.razorpayPaymentId, body.customer.phone, body.customer.city], ["order_1", "pay_1", "9876543210", "Bengaluru 560038"]);
+});
+
+test("reads every line of a big order back", async () => {
+  stock = Array.from({ length: 30 }, (_, i) => ({ id: `cmsrecokg00008opoj6p8${1000 + i}`, name: `A fairly long succulent name number ${i}`, price: 1234.5, quantity: 99 }));
+  const r = await buy(stock.map((p) => ({ id: p.id, quantity: 99 })), 1234.5 * 99 * 30, { ...customer, email: "a@b.co", note: "Hi" });
+  assert.equal(r.status, 200);
+  order.notes = sent[0].body.notes;
+  assert.ok(Object.keys(order.notes).length <= 15);
+  assert.ok(Object.values(order.notes).every((v) => v.length <= 256));
+  await notify("order.paid");
+  assert.deepEqual(toBilling()[0].body.items.map((i) => [i.productId, i.qty, i.price]), stock.map((p) => [p.id, 99, 1234.5]));
+});
+
+test("asks Razorpay to send it again when billing is down", async () => {
+  order.notes = { stock: "a1*1*24900*" };
+  billing = 500;
+  assert.equal(await notify("order.paid"), 500);
+  billing = 201;
+  assert.equal(await notify("order.paid"), 200);
+});
+
+test("only records real, paid website orders", async () => {
+  order.notes = { stock: "a1*1*24900*" };
+  assert.equal(await notify("order.paid", { secret: "wrong" }), 400);
+  assert.equal(await notify("payment.failed"), 200);
+  order.status = "attempted";
+  assert.equal(await notify("order.paid"), 200);
+  order = { ...order, status: "paid", notes: [] }; // a payment link, not the website
+  assert.equal(await notify("order.paid"), 200);
+  assert.equal(toBilling().length, 0);
+});
+
+test("tells the customer they paid even if billing is down", async () => {
+  order.notes = { stock: "a1*1*24900*" };
+  billing = 500;
+  const razorpay_signature = createHmac("sha256", SECRET).update("order_1|pay_1").digest("hex");
+  assert.equal((await call(verify, { razorpay_order_id: "order_1", razorpay_payment_id: "pay_1", razorpay_signature })).paid, true);
+  assert.equal(toBilling().length, 1);
+});
+
+test("keeps payment off until orders can be recorded", async () => {
+  delete process.env.BILLING_ORDERS_SECRET;
+  assert.deepEqual(await GET().json(), { ready: false });
 });

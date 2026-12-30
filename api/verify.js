@@ -1,3 +1,4 @@
+import { recordOrder } from "../server/billing.js";
 import { isReady, razorpay, signatureMatches } from "../server/razorpay.js";
 
 /** Confirms a finished payment. The signature is the proof; the capture is a safety net. */
@@ -16,6 +17,11 @@ export async function POST(request) {
     }
   } catch (err) {
     console.error("verify", err.message); // still paid: Razorpay captures it by itself
+  }
+  try {
+    await recordOrder(await razorpay(`/orders/${orderId}`), paymentId);
+  } catch (err) {
+    console.error("billing", orderId, err.message); // api/webhook records it when Razorpay notifies us
   }
   return Response.json({ paid: true });
 }

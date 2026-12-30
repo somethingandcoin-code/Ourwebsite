@@ -47,12 +47,14 @@ function once(list) {
 
 /** The curated shelves with live prices, plus everything else in stock. */
 export function useCatalogue() {
-  const { products: stock, loading, error } = useProducts();
+  const { products, loading, error } = useProducts();
   return useMemo(() => {
+    const stock = products.filter((p) => p.quantity > 0);
     const live = byName(stock);
+    const all = byName(products);
     const withStock = (item) => {
-      const match = live.get(stockKey(item));
-      return match ? { ...item, price: livePrice(item, match), mrp: match.mrp } : item;
+      const match = live.get(stockKey(item)) || all.get(stockKey(item));
+      return match ? { ...item, price: livePrice(item, match), mrp: match.mrp, soldOut: match.quantity <= 0 } : item;
     };
     const extra = stock.filter((p) => !known.has(nameKey(p.name))).map(fromStock);
     const green = extra.filter((p) => p.category === "plants");
@@ -65,5 +67,5 @@ export function useCatalogue() {
       loading,
       error,
     };
-  }, [stock, loading, error]);
+  }, [products, loading, error]);
 }

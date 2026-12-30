@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { pathFor } from "../data/products.js";
-import { priceText } from "../context/CartContext.jsx";
+import { priceLabel } from "../context/CartContext.jsx";
 import { useDrift } from "../lib/useDrift.js";
 import ProductPanel from "./ProductPanel.jsx";
 import { Left, Pause, Play, Right } from "./Icons.jsx";
@@ -238,7 +238,7 @@ export default function Stage({ activeId, items, home, title, titleAs: Title = "
                   ref={row.node(item.id)}
                   to={pathFor(item)}
                   draggable={false}
-                  aria-label={`${item.name}, ${priceText(item.price)}`}
+                  aria-label={`${item.name}, ${priceLabel(item)}`}
                   aria-hidden={p.o === 0 || isActive || undefined}
                   tabIndex={p.o === 0 || isActive ? -1 : 0}
                   onMouseEnter={() => setHover(item.id)}
@@ -282,7 +282,7 @@ export default function Stage({ activeId, items, home, title, titleAs: Title = "
             >
               <div className="animate-fade-in text-[15px]">
                 <p className="font-medium">{label.name}</p>
-                <p className="text-mute tnum">{priceText(label.price)}</p>
+                <p className="text-mute tnum">{priceLabel(label)}</p>
               </div>
             </div>
           )}

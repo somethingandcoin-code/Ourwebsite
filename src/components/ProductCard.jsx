@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useCart, priceText } from "../context/CartContext.jsx";
+import { useCart, priceLabel, priceText } from "../context/CartContext.jsx";
 import { pathFor } from "../data/products.js";
 import { Check, Plus } from "./Icons.jsx";
 
@@ -11,7 +11,7 @@ const cutHeight = ({ category, size }) =>
 export default function ProductCard({ product }) {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
-  const asking = product.price == null;
+  const asking = product.soldOut || product.price == null; // nothing to add to the bag
 
   const add = () => {
     addToCart(product);
@@ -49,11 +49,11 @@ export default function ProductCard({ product }) {
             )}
           </h3>
           {product.tagline && <p className="mt-0.5 line-clamp-2 text-[15px] text-mute max-sm:hidden">{product.tagline}</p>}
-          {asking && <p className="mt-0.5 text-sm text-mute sm:hidden">Ask for price</p>}
+          {asking && <p className="mt-0.5 text-sm text-mute sm:hidden">{priceLabel(product)}</p>}
         </div>
         <p className={`shrink-0 text-right max-sm:text-[15px] ${asking ? "text-mute max-sm:hidden" : ""}`}>
-          {product.mrp > product.price && <s className="mr-2 text-mute max-sm:block max-sm:mr-0">{priceText(product.mrp)}</s>}
-          {priceText(product.price)}
+          {!asking && product.mrp > product.price && <s className="mr-2 text-mute max-sm:block max-sm:mr-0">{priceText(product.mrp)}</s>}
+          {priceLabel(product)}
         </p>
       </div>
 
