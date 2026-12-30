@@ -23,7 +23,7 @@ export default function ProductCard({ product }) {
     <article className="group relative">
       <div className="relative aspect-[4/5] overflow-hidden rounded-media bg-white">
         {product.cut ? (
-          <div className="absolute inset-x-[9%] bottom-[14%] top-[10%] flex items-end justify-center">
+          <div className="absolute inset-x-[9%] bottom-[14%] top-[10%] flex items-end justify-center max-sm:bottom-[8%] max-sm:top-[22%]">
             <img
               src={product.cut}
               alt=""

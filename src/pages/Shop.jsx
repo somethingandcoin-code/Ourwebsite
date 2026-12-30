@@ -24,7 +24,11 @@ export default function Shop() {
   const [studio, photos, rows] = useMemo(() => {
     const q = query.trim().toLowerCase();
     const show = (list) => list.filter((p) => !q || `${p.name} ${p.tagline}`.toLowerCase().includes(q)).sort(SORTS[sort][1]);
-    return [show(plants), show(extraPlants.filter((p) => p.image)), show(extraPlants.filter((p) => !p.image))];
+    return [
+      show([...plants, ...extraPlants.filter((p) => p.cut)]),
+      show(extraPlants.filter((p) => p.image && !p.cut)),
+      show(extraPlants.filter((p) => !p.image)),
+    ];
   }, [plants, extraPlants, query, sort]);
   const count = studio.length + photos.length + rows.length;
 
@@ -64,7 +68,7 @@ export default function Shop() {
           </div>
 
           {studio.length > 0 && (
-            <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-9 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-14">
+            <div className="mt-8 grid grid-cols-2 gap-x-3 gap-y-9 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-14 xl:grid-cols-4">
               {studio.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
           )}

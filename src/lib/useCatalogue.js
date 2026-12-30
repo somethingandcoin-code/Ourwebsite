@@ -1,16 +1,22 @@
 import { useMemo } from "react";
 import { plants, sets } from "../data/products.js";
 import small from "../data/stockPhotos.js";
+import studio from "../data/studioPhotos.js";
 import { byName, known, livePrice, nameKey, priced, stockKey, tidyName } from "./pricing.js";
 import { useProducts } from "./useProducts.js";
 
-/** Uploads are several MB each, so use our small copy whenever there is one. */
-function photo(url) {
+/** Our studio image of the plant if there is one, or its billing photo (uploads are several MB, so our small copy first). */
+function picture(url) {
   const id = url?.split("/").pop().replace(/\.\w+$/, "");
-  return small.has(id) ? `/images/stock/${id}.webp` : url;
+  if (studio[id]) {
+    const [file, size] = studio[id];
+    const cut = `/images/studio/${file}.webp`;
+    return { image: cut, cut, size };
+  }
+  return { image: small.has(id) ? `/images/stock/${id}.webp` : url };
 }
 
-/** A listing that only exists in the billing app: shown with its own photo, sold from the bag. */
+/** A listing that only exists in the billing app, sold from the bag. */
 const fromStock = (p) => ({
   id: String(p.id),
   name: tidyName(p.name),
@@ -18,7 +24,7 @@ const fromStock = (p) => ({
   price: priced(p.price),
   mrp: p.mrp,
   tagline: p.description || "",
-  image: photo(p.imagePath),
+  ...picture(p.imagePath),
   colors: [],
   features: [],
   gallery: [],
@@ -28,6 +34,16 @@ const fromStock = (p) => ({
 // Filed under plants in the billing app, but not single succulents.
 const isSet = (p) => /\bset\b/i.test(p.name);
 const notSucculent = (p) => /cryptanthus/i.test(p.name);
+
+/** The same plant is sometimes entered twice in the billing app. Show it once, with a price if either has one. */
+function once(list) {
+  const seen = new Map();
+  for (const p of list) {
+    const key = p.cut ? `${p.name}|${p.cut}` : p.id;
+    if (!seen.has(key) || (seen.get(key).price == null && p.price != null)) seen.set(key, p);
+  }
+  return [...seen.values()];
+}
 
 /** The curated shelves with live prices, plus everything else in stock. */
 export function useCatalogue() {
@@ -43,7 +59,7 @@ export function useCatalogue() {
     return {
       plants: plants.map(withStock),
       sets: sets.map(withStock),
-      extraPlants: green.filter((p) => !isSet(p) && !notSucculent(p)),
+      extraPlants: once(green.filter((p) => !isSet(p) && !notSucculent(p))),
       extraSets: green.filter(isSet),
       extraOther: extra.filter((p) => p.category !== "plants" || notSucculent(p)),
       loading,
