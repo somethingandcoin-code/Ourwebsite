@@ -9,9 +9,9 @@ import { useProducts } from "./useProducts.js";
 function picture(url) {
   const id = url?.split("/").pop().replace(/\.\w+$/, "");
   if (studio[id]) {
-    const [file, size] = studio[id];
+    const [file, size, ratio] = studio[id];
     const cut = `/images/studio/${file}.webp`;
-    return { image: cut, cut, size };
+    return { image: cut, cut, size, ratio };
   }
   return { image: small.has(id) ? `/images/stock/${id}.webp` : url };
 }

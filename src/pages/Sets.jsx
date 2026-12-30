@@ -50,7 +50,7 @@ export default function Sets() {
           ))}
           {extraOther.length > 0 && (
             <p className="lede border-t border-line pt-10">
-              Building your own? <Link to="/extras" className="link text-ink">See {extraOther.length} pots and miniatures</Link>
+              Rather build your own? <Link to="/make" className="link text-ink">Put a pot together</Link>
             </p>
           )}
         </div>

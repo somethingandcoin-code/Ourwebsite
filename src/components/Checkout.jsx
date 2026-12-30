@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useCart, formatINR } from "../context/CartContext.jsx";
 import { pay } from "../lib/pay.js";
 import { whatsapp } from "../lib/links.js";
+import { checkCustomer, orderMessage } from "../lib/customer.js";
+import { layoutsIn } from "../lib/layouts.js";
 import { Left, WhatsApp } from "./Icons.jsx";
 
 const FIELDS = [
@@ -14,8 +16,8 @@ const FIELDS = [
   { id: "note", label: "Gift message or note", autoComplete: "off", optional: true },
 ];
 
-/** Delivery details, then Razorpay's window. */
-export default function Checkout({ customer, setCustomer, onBack, onDone }) {
+/** Delivery details, then Razorpay's window or a WhatsApp message with the order and address in it. */
+export default function Checkout({ via, customer, setCustomer, onBack, onDone }) {
   const { items, subtotal, setPrices } = useCart();
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
@@ -30,15 +32,23 @@ export default function Checkout({ customer, setCustomer, onBack, onDone }) {
   const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
+    const checked = checkCustomer(customer);
+    setFields(checked.fields || {});
+    setError(checked.fields ? { text: "Please check the highlighted details." } : null); // a new object each time, so focus moves again
+    if (checked.fields) return;
+    if (via === "whatsapp") {
+      const url = whatsapp(orderMessage(items, subtotal, checked.customer, layoutsIn(items)));
+      window.open(url, "_blank", "noopener");
+      return onDone({ status: "whatsapp", url });
+    }
     setBusy("Opening payment");
-    setError(null);
-    setFields({});
+    const layouts = layoutsIn(items);
     const result = await pay({ items, total: subtotal, customer, onPaid: () => setBusy("Confirming payment") });
     setBusy(null);
-    if (result.status === "paid" || result.status === "unconfirmed") return onDone(result);
-    if (result.status === "closed") return setError("The payment wasn't finished. Your bag is still here.");
+    if (result.status === "paid" || result.status === "unconfirmed") return onDone({ ...result, layouts });
+    if (result.status === "closed") return setError({ text: "The payment wasn't finished. Your bag is still here." });
     if (result.prices) setPrices(result.prices);
-    setError(result.error);
+    setError({ text: result.error });
     if (result.fields) setFields(result.fields);
   };
 
@@ -49,7 +59,7 @@ export default function Checkout({ customer, setCustomer, onBack, onDone }) {
           <Left /> Back to your bag
         </button>
         <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-4">
-          {FIELDS.map(({ id, label, optional, half, ...input }) => (
+          {(via === "whatsapp" ? FIELDS.filter((f) => f.id !== "email") : FIELDS).map(({ id, label, optional, half, ...input }) => (
             <div key={id} className={half ? "" : "col-span-2"}>
               <label htmlFor={`checkout-${id}`} className="flex justify-between text-sm text-mute">
                 {label}{optional && <span>Optional</span>}
@@ -75,13 +85,28 @@ export default function Checkout({ customer, setCustomer, onBack, onDone }) {
         </div>
       </div>
       <div className="border-t border-line p-6">
-        <p role="alert" className={error ? "mb-4 text-sm text-[#A3341F]" : ""}>{error}</p>
+        <p role="alert" className={error ? "mb-4 text-sm text-[#A3341F]" : ""}>{error?.text}</p>
         <button type="submit" disabled={!!busy} className="btn btn-primary w-full disabled:opacity-60">
-          {busy ? `${busy}…` : <>Pay <span className="tnum">{formatINR(subtotal)}</span></>}
+          {busy ? `${busy}…` : via === "whatsapp" ? <><WhatsApp /> Send order on WhatsApp</> : <>Pay <span className="tnum">{formatINR(subtotal)}</span></>}
         </button>
-        <p className="mt-3 text-center text-sm text-mute">Secure payment by Razorpay. Delivery is arranged and charged separately.</p>
+        <p className="mt-3 text-center text-sm text-mute">{via === "whatsapp"
+          ? "Opens WhatsApp with your order and address filled in. We confirm stock and delivery there."
+          : "Secure payment by Razorpay. Delivery is arranged and charged separately."}</p>
       </div>
     </form>
+  );
+}
+
+/** WhatsApp only sends when the customer presses send, so the bag stays until they say it's done. */
+export function OrderSent({ url, onEmpty, onBack }) {
+  return (
+    <div className="flex flex-1 animate-rise flex-col justify-end p-6" role="status">
+      <p className="title-lg">Now press send.</p>
+      <p className="mt-3 text-mute">Your order and address are waiting in WhatsApp. We reply there to confirm stock and delivery.</p>
+      <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-7 w-full"><WhatsApp /> Open WhatsApp again</a>
+      <button type="button" onClick={onEmpty} className="btn mt-2 w-full bg-stage">I've sent it, empty my bag</button>
+      <button type="button" onClick={onBack} className="btn mt-2 w-full">Back to your bag</button>
+    </div>
   );
 }
 
@@ -102,7 +127,7 @@ export function OrderDone({ result, onClose }) {
       </dl>
       <a
         href={whatsapp(paid
-          ? `Hi Something & Co! I've just paid for order ${result.number}. When can you deliver it?`
+          ? `Hi Something & Co! I've just paid for order ${result.number}. When can you deliver it?${result.layouts?.length ? `\n\nArranged like this:\n${result.layouts.join("\n")}` : ""}`
           : `Hi Something & Co! Please check my payment ${result.paymentId} for order ${result.number}.`)}
         target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-7 w-full"
       >

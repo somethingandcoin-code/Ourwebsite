@@ -170,3 +170,15 @@ test("keeps payment off until orders can be recorded", async () => {
   delete process.env.BILLING_ORDERS_SECRET;
   assert.deepEqual(await GET().json(), { ready: false });
 });
+
+test("the WhatsApp message carries the order and the address", async () => {
+  const { checkCustomer, orderMessage } = await import("../src/lib/customer.js");
+  assert.ok(checkCustomer({}).fields.address);
+  const { customer, fields } = checkCustomer({ name: "Test  Person", phone: "+91 98765 43210", address: "12 Test Street, Indiranagar", city: "Bengaluru", pin: "560 038" });
+  assert.equal(fields, null);
+  const text = orderMessage([{ name: "Aloe", color: "Default", quantity: 2, price: 1250 }], 2500, customer);
+  assert.match(text, /Aloe × 2, ₹2,500/);
+  assert.match(text, /Test Person\n12 Test Street, Indiranagar\nBengaluru 560038\nPhone: 9876543210/);
+  assert.doesNotMatch(text, /Arranged/);
+  assert.match(orderMessage([], 0, customer, ["https://x/make?pot=1"]), /Arranged like this:\nhttps:\/\/x\/make\?pot=1/);
+});

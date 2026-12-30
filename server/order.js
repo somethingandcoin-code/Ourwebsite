@@ -1,4 +1,5 @@
 import { plants, sets } from "../src/data/products.js";
+import { checkCustomer } from "../src/lib/customer.js";
 import { byName, livePrice, priced, stockKey, tidyName } from "../src/lib/pricing.js";
 
 export const GIFT_WRAP_FROM = 1500; // rupees, same as FREE_GIFT_THRESHOLD in CartContext
@@ -55,28 +56,10 @@ export function priceLines(items, stock) {
   });
 }
 
-const clean = (v, max) =>
-  String(v ?? "").replace(/[^\u0020-\uD7FF\uE000-\uFFFD]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
-
-export function readCustomer(input = {}) {
-  const c = {
-    name: clean(input.name, 80),
-    phone: String(input.phone ?? "").replace(/\D/g, "").replace(/^(?:0|91)(?=\d{10}$)/, ""),
-    email: clean(input.email, 120),
-    address: clean(input.address, 250),
-    city: clean(input.city, 60),
-    pin: String(input.pin ?? "").replace(/\s/g, ""),
-    note: clean(input.note, 250),
-  };
-  const fields = {};
-  if (c.name.length < 2) fields.name = "Enter a name";
-  if (!/^[6-9]\d{9}$/.test(c.phone)) fields.phone = "Enter a 10-digit mobile number";
-  if (c.email && !/^\S+@\S+\.\S+$/.test(c.email)) fields.email = "Check this email address";
-  if (c.address.length < 8) fields.address = "Enter the full address";
-  if (c.city.length < 2) fields.city = "Enter a city";
-  if (!/^[1-9]\d{5}$/.test(c.pin)) fields.pin = "Enter a 6-digit PIN code";
-  if (Object.keys(fields).length) throw new OrderError("Please check the highlighted details.", { fields });
-  return c;
+export function readCustomer(input) {
+  const { customer, fields } = checkCustomer(input);
+  if (fields) throw new OrderError("Please check the highlighted details.", { fields });
+  return customer;
 }
 
 /** Joins texts into as few notes as possible. */

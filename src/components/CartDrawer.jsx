@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { products } from "../data/products.js";
 import { useCart, formatINR, FREE_GIFT_THRESHOLD } from "../context/CartContext.jsx";
-import { whatsapp } from "../lib/links.js";
 import { paymentReady } from "../lib/pay.js";
-import Checkout, { OrderDone } from "./Checkout.jsx";
+import Checkout, { OrderDone, OrderSent } from "./Checkout.jsx";
 import Quantity from "./Quantity.jsx";
 import { Close, WhatsApp } from "./Icons.jsx";
 
@@ -13,7 +12,8 @@ const finish = (i) => (i.color && i.color !== "Default" ? ` (${i.color})` : "");
 
 export default function CartDrawer() {
   const { items, isOpen, openCart, closeCart, removeFromCart, updateQuantity, clearCart, subtotal } = useCart();
-  const [step, setStep] = useState("bag"); // bag, details or done
+  const [step, setStep] = useState("bag"); // bag, details, sent or done
+  const [via, setVia] = useState("whatsapp"); // or "pay"
   const [customer, setCustomer] = useState({});
   const [result, setResult] = useState(null);
   const [canPay, setCanPay] = useState(false);
@@ -38,9 +38,7 @@ export default function CartDrawer() {
   if (!isOpen) return null;
 
   const remaining = Math.max(0, FREE_GIFT_THRESHOLD - subtotal);
-  const order =
-    `Hi Something & Co! I'd like to order:\n${items.map((i) => `• ${i.name}${finish(i)} × ${i.quantity}`).join("\n")}` +
-    `\n\nSubtotal: ${formatINR(subtotal)}`;
+  const askAddress = (how) => { setVia(how); setStep("details"); };
 
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Your bag">
@@ -51,14 +49,23 @@ export default function CartDrawer() {
           <button type="button" onClick={closeCart} autoFocus className="grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-stage" aria-label="Close"><Close /></button>
         </div>
 
-        {step === "done" ? (
+        {step === "sent" ? (
+          <OrderSent url={result.url} onBack={() => setStep("bag")} onEmpty={() => { clearCart(); setStep("bag"); }} />
+        ) : step === "done" ? (
           <OrderDone result={result} onClose={closeCart} />
         ) : items.length > 0 && step === "details" ? (
           <Checkout
+            via={via}
             customer={customer}
             setCustomer={setCustomer}
             onBack={() => setStep("bag")}
-            onDone={(r) => { setResult(r); setStep("done"); clearCart(); openCart(); }}
+            onDone={(r) => {
+              setResult(r);
+              if (r.status === "whatsapp") return setStep("sent");
+              setStep("done");
+              clearCart();
+              openCart();
+            }}
           />
         ) : items.length === 0 ? (
           <div className="flex flex-1 flex-col items-start justify-end p-6">
@@ -101,9 +108,9 @@ export default function CartDrawer() {
                   : "Complimentary gift wrap and a care card are included."}
               </p>
               <div className="title-md mt-5 flex justify-between"><span>Subtotal</span><span className="tnum">{formatINR(subtotal)}</span></div>
-              {canPay && <button type="button" onClick={() => setStep("details")} className="btn btn-primary mt-5 w-full">Check out</button>}
-              <a href={whatsapp(order)} target="_blank" rel="noopener noreferrer" className={`btn w-full ${canPay ? "mt-2 bg-stage" : "btn-primary mt-5"}`}><WhatsApp /> Order on WhatsApp</a>
-              {!canPay && <p className="mt-3 text-center text-sm text-mute">We confirm stock and delivery in the chat.</p>}
+              {canPay && <button type="button" onClick={() => askAddress("pay")} className="btn btn-primary mt-5 w-full">Check out</button>}
+              <button type="button" onClick={() => askAddress("whatsapp")} className={`btn w-full ${canPay ? "mt-2 bg-stage" : "btn-primary mt-5"}`}><WhatsApp /> Order on WhatsApp</button>
+              {!canPay && <p className="mt-3 text-center text-sm text-mute">Next, tell us where to deliver.</p>}
             </div>
           </>
         )}

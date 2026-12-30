@@ -7,13 +7,13 @@ function localApi() {
     name: 'local-api',
     configureServer(server) {
       // Forget the last values, so keys changed in .env.local are picked up without a restart.
-      for (const k of Object.keys(process.env)) if (/^(RAZORPAY|BILLING)_/.test(k)) delete process.env[k];
-      const env = loadEnv(server.config.mode, server.config.root, ['VITE_', 'RAZORPAY_', 'BILLING_']);
+      for (const k of Object.keys(process.env)) if (/^(RAZORPAY|BILLING|MAGNIFIC)_/.test(k)) delete process.env[k];
+      const env = loadEnv(server.config.mode, server.config.root, ['VITE_', 'RAZORPAY_', 'BILLING_', 'MAGNIFIC_']);
       server.middlewares.use('/api', async (req, res) => {
         Object.assign(process.env, env);
         res.setHeader('Content-Type', 'application/json');
         const name = req.url.split('?')[0].slice(1);
-        const mod = /^(checkout|verify|webhook)$/.test(name) && (await server.ssrLoadModule(`/api/${name}.js`));
+        const mod = /^(checkout|verify|webhook|create)$/.test(name) && (await server.ssrLoadModule(`/api/${name}.js`));
         const handler = mod && mod[req.method];
         if (!handler) return res.writeHead(404).end('{}');
         const chunks = [];

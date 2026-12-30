@@ -3,14 +3,17 @@ import { NavLink, Link, useLocation } from "react-router-dom";
 import ContactModal from "./ContactModal.jsx";
 import { useCart } from "../context/CartContext.jsx";
 
+// The last two join the bar when it is wide enough. They are always in the phone menu and the footer.
 const LINKS = [
-  { to: "/shop", label: "Succulents" },
+  { to: "/shop", label: "Succulents", end: true },
+  { to: "/shop/pots", label: "Pots" },
+  { to: "/shop/miniatures", label: "Miniatures" },
   { to: "/sets", label: "Sets" },
-  { to: "/extras", label: "Pots and miniatures" },
+  { to: "/make", label: "Make your own" },
   { to: "/pots", label: "Custom pots" },
   { to: "/about", label: "About" },
-  { to: "/care", label: "Care" },
-  { to: "/benefits", label: "Benefits" },
+  { to: "/care", label: "Care", wide: true },
+  { to: "/benefits", label: "Benefits", wide: true },
 ];
 
 /** True while a section marked data-nav="dark" is behind the bar, so the glass can switch its text. */
@@ -71,7 +74,7 @@ export default function Navbar() {
               </Link>
               <nav className="hidden lg:flex" aria-label="Main">
                 {LINKS.map((l) => (
-                  <NavLink key={l.to} to={l.to} className={({ isActive }) => `${item} ${isActive ? "" : quiet}`}>
+                  <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `${item} ${isActive ? "" : quiet} ${l.wide ? "max-xl:hidden" : ""}`}>
                     {l.label}
                   </NavLink>
                 ))}
@@ -92,7 +95,7 @@ export default function Navbar() {
           {menuOpen && (
             <nav className="nav-glass nav-sheet pointer-events-auto -mx-3 mt-1.5 flex animate-rise flex-col p-3 lg:hidden" aria-label="Main">
               {LINKS.map((l) => (
-                <NavLink key={l.to} to={l.to} className={({ isActive }) => `title-md flex h-12 items-center ${isActive ? "" : "opacity-70"}`}>
+                <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `title-md flex h-12 items-center ${isActive ? "" : "opacity-70"}`}>
                   {l.label}
                 </NavLink>
               ))}

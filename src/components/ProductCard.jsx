@@ -2,11 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart, priceLabel, priceText } from "../context/CartContext.jsx";
 import { pathFor } from "../data/products.js";
+import { standing } from "../lib/size.js";
 import { Check, Plus } from "./Icons.jsx";
 
-/** Cut-outs keep their relative size, so a small piece looks small next to a big one. */
-const cutHeight = ({ category, size }, square) =>
-  `${(category === "plants" ? (size / 16.6) * 92 : 46 + ((size - 8) / 16) * 46) * (square ? 1.25 : 1)}%`;
+const cutHeight = (product, square) => `${standing(product) * (square ? 1.25 : 1)}%`;
 
 /** `square` suits low, wide pieces such as pots. The cut-out stays the same size on the page. */
 export default function ProductCard({ product, square = false }) {

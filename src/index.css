@@ -419,3 +419,297 @@ body {
     height: 38rem;
   }
 }
+
+/* Room: shelves you walk along, see components/room */
+.room-scroll {
+  cursor: grab;
+}
+.room-scroll[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+.room-item {
+  position: absolute;
+  animation: room-in 0.6s var(--ease-out) var(--late, 0ms) both;
+}
+@keyframes room-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.room-item::before {
+  /* contact shadow on the shelf */
+  content: "";
+  position: absolute;
+  inset: auto 4% -3px;
+  height: 9px;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(28, 18, 8, 0.5), transparent 100%);
+}
+.room-item img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.35s var(--ease-out);
+}
+.room-ticket {
+  position: absolute;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  height: 20px;
+  min-width: 40px;
+  padding-inline: 6px;
+  transform: translate(-50%, -50%);
+  border-radius: 4px;
+  background: #fffdf8;
+  color: #0c1714;
+  font-size: 12px;
+  font-weight: 560;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(28, 18, 8, 0.35);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.room-ticket[data-on] {
+  background: #002a25;
+  color: #fff;
+}
+.room-ticket svg {
+  width: 13px;
+  height: 13px;
+}
+.room-name {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #0c1714;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.16s ease, transform 0.2s var(--ease-out);
+}
+.room-item:focus-visible,
+.room-item[data-open] {
+  z-index: 3;
+}
+.room-item[data-open] img,
+.room-item:focus-visible img {
+  transform: translateY(-6px);
+}
+.room-item:focus-visible .room-name {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .room-item:hover {
+    z-index: 3;
+  }
+  .room-item:hover img {
+    transform: translateY(-6px);
+  }
+  .room-item:not([data-open]):hover .room-name {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+.room-card {
+  animation: room-card 0.22s var(--ease-out) both;
+}
+@keyframes room-card {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Tray: things stand on it, a little taller than its edge */
+.tray {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 10px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 1px 0 rgba(12, 23, 20, 0.06), 0 18px 50px -18px rgba(12, 23, 20, 0.45);
+  transition: opacity 0.25s ease, transform 0.4s var(--ease-move);
+}
+.tray[aria-hidden="true"] {
+  transform: translateY(24px);
+}
+.tray-things {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  height: 56px;
+  overflow-x: auto;
+  padding-inline: 6px;
+}
+.tray-thing {
+  flex: none;
+  animation: tray-in 0.35s var(--ease-out) 0.32s both;
+}
+@keyframes tray-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+.tray-thing button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 44px;
+  height: 56px;
+}
+.tray-thing img {
+  width: auto;
+  max-width: 76px;
+  object-fit: contain;
+  object-position: bottom;
+  transition: opacity 0.2s ease;
+}
+.tray-off {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.tray-thing button:focus-visible .tray-off {
+  opacity: 1;
+}
+.tray-thing button:focus-visible img {
+  opacity: 0.25;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tray-thing button:hover .tray-off {
+    opacity: 1;
+  }
+  .tray-thing button:hover img {
+    opacity: 0.25;
+  }
+}
+@media (max-width: 767px) {
+  .tray {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 100%;
+    padding: 8px;
+  }
+  .tray-things,
+  .tray-thing button {
+    height: 46px;
+  }
+  .tray-thing img {
+    max-height: 44px;
+  }
+}
+
+/* Make your own: the map in text, and the strip of pieces */
+.ascii {
+  container-type: inline-size;
+  padding-block: 10px;
+}
+.ascii pre {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: min(3.2cqw, 12px);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+.ascii-grip {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  touch-action: none;
+  transition: box-shadow 0.2s ease;
+}
+.ascii-grip:active {
+  cursor: grabbing;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ascii-grip:hover {
+    box-shadow: 0 0 0 1.5px rgba(12, 23, 20, 0.35);
+  }
+}
+.pieces {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 6px 6px;
+  animation: fade-in 0.25s ease-out both;
+}
+.piece {
+  display: block;
+  width: 104px;
+  text-align: left;
+  transition: opacity 0.2s ease;
+}
+.piece:disabled {
+  opacity: 0.4;
+}
+.piece-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 92px;
+  margin-bottom: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f4f5f3;
+  box-shadow: inset 0 0 0 1.5px transparent;
+  transition: box-shadow 0.2s ease, transform 0.16s var(--ease-out);
+}
+.piece-stage img {
+  height: 68px;
+}
+.piece:active .piece-stage {
+  transform: scale(0.97);
+}
+.piece[aria-pressed="true"] .piece-stage {
+  box-shadow: inset 0 0 0 1.5px #002a25;
+}
+.piece-on {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #002a25;
+  color: #fff;
+}
+.piece-on svg {
+  width: 12px;
+  height: 12px;
+}
+.make-wait {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(244, 245, 243, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  animation: fade-in 0.3s ease-out both;
+}

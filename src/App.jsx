@@ -9,8 +9,10 @@ import About from "./pages/About.jsx";
 import Care from "./pages/Care.jsx";
 import Benefits from "./pages/Benefits.jsx";
 import Sets from "./pages/Sets.jsx";
-import Extras from "./pages/Extras.jsx";
-import Shop from "./pages/Shop.jsx";
+import Shelf from "./pages/Shelf.jsx";
+import Make from "./pages/Make.jsx";
+import Tray from "./components/room/Tray.jsx";
+import { TrayProvider } from "./context/TrayContext.jsx";
 import CustomPots from "./pages/CustomPots.jsx";
 
 function ScrollToTop() {
@@ -26,6 +28,7 @@ function ScrollToTop() {
 export default function App() {
   return (
     <CartProvider>
+    <TrayProvider>
       <ScrollToTop />
       <Navbar />
       <Routes>
@@ -38,8 +41,11 @@ export default function App() {
           <Route path="/sets" element={null} />
           <Route path="/sets/:id" element={null} />
         </Route>
-        <Route path="/extras" element={<Extras />} />
-        <Route path="/shop" element={<Shop />} />
+        <Route path="/shop" element={<Shelf kind="plants" />} />
+        <Route path="/shop/pots" element={<Shelf kind="pots" />} />
+        <Route path="/shop/miniatures" element={<Shelf kind="miniatures" />} />
+        <Route path="/extras" element={<Navigate to="/shop/pots" replace />} />
+        <Route path="/make" element={<Make />} />
         <Route path="/pots" element={<CustomPots />} />
         <Route path="/about" element={<About />} />
         <Route path="/care" element={<Care />} />
@@ -48,6 +54,8 @@ export default function App() {
       </Routes>
       <CartDrawer />
       <CartToast />
+      <Tray />
+    </TrayProvider>
     </CartProvider>
   );
 }
