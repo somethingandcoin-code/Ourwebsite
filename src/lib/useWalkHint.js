@@ -27,7 +27,7 @@ export function useWalkHint(scroller, ready) {
   useEffect(() => {
     const el = scroller.current;
     if (!ready || !el || walked) return;
-    let frame = 0, hide = 0, quiet = 0, moved = 0, touched = 0;
+    let frame = 0, hide = 0, quiet = 0, moved = -1e6, touched = -1e6; // long ago, as a fast page is only a moment old
 
     const show = (ms) => {
       clearTimeout(hide);

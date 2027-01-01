@@ -197,7 +197,7 @@ const EMPTY = { placed: [], segs: [], end: 0, width: 0 };
  * `arrived` changes when someone asks for a room by name, and takes them to its start.
  * `openId` is the thing the camera is on. The page keeps it in the address, so Back steps away from it.
  */
-export default function Room({ rooms, kind, arrived, note, hint, next, tools, floor, openId, onCross, onOpen, onMove, onClose }) {
+export default function Room({ rooms, kind, arrived, note, next, tools, floor, openId, onCross, onOpen, onMove, onClose }) {
   const section = useRef(null);
   const scroller = useRef(null);
   const plane = useRef(null);
@@ -372,8 +372,13 @@ export default function Room({ rooms, kind, arrived, note, hint, next, tools, fl
         </div>
       </div>
 
-      {/* Light spilling in from the right, for as long as there is more that way */}
-      <div className="room-halo" data-on={placed.length > 0 && !open && !ends[2] ? "" : undefined} data-bright={hinting ? "" : undefined} aria-hidden />
+      {/* How to walk along, in a light from the side there is more on. The words and the light come and go together. */}
+      <div className="room-halo" data-on={hinting && !open && !ends[2] ? "" : undefined} aria-hidden>
+        <p>
+          <span className="block"><span className="by-pointer">Scroll or drag</span><span className="by-touch">Drag</span> for</span>
+          <span className="flex items-center justify-end gap-2">{here.walk.toLowerCase()} <span className="room-nudge"><Right /></span></span>
+        </p>
+      </div>
 
       {/* The bar at the top is for the shop. Everything about this room stands on the floor, clear of the shelves. */}
       <div className="room-tools absolute inset-x-0 top-[78px] lg:hidden" data-away={open ? "" : undefined} inert={!!open}>
@@ -383,7 +388,7 @@ export default function Room({ rooms, kind, arrived, note, hint, next, tools, fl
         <div className="wrap">
           <div className="-mx-3 grid items-center gap-3 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex gap-2 max-lg:hidden">{floor}</div>
-            <p className="room-hint" data-shown={note || (hinting && !open) ? "" : undefined} data-raised={tray.length ? "" : undefined}>{note || hint}</p>
+            <p className="room-hint" data-shown={note ? "" : undefined} data-raised={tray.length ? "" : undefined}>{note}</p>
             {placed.length > 0 && (
               <div className="flex justify-end gap-2 max-lg:hidden">
                 <button type="button" onClick={() => go(-1)} disabled={ends[0]} aria-label="Walk back along the shelf" className="floor-button w-14"><Left /></button>

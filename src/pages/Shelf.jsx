@@ -197,7 +197,6 @@ export default function Shelf() {
         <>
           <Room rooms={rooms} kind={kind} arrived={arrived} next={AFTER} tools={<>{narrowing(room, false)}{switchView}</>} floor={<>{narrowing(room, true)}{switchView}</>}
             openId={item} onCross={cross} onOpen={open} onMove={move} onClose={close}
-            hint={<>Scroll or drag to walk along.&nbsp;<span className="text-mute">Tap {room.one === "piece" ? "one" : `a ${room.one}`} to get closer.</span></>}
             note={standing.length ? null : loading ? "Fetching what's in stock" : "Nothing here fits that today"} />
         </>
       )}
