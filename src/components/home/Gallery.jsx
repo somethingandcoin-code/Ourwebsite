@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Close, Left, Pause, Play, Right } from "../Icons.jsx";
 import Reveal from "../Reveal.jsx";
 
-/** Our own photos: file, width / height, and what it shows. */
+/** Our own photos: file, width / height (the strip crops them all to one size, the closer look shows them whole), and what it shows. */
 const PHOTOS = [
   ["teal-garden", 0.75, "A garden path in a glazed bowl"],
   ["lake-bowl", 0.75, "A lake with a lily pad"],
@@ -96,10 +96,10 @@ export default function Gallery() {
         </Reveal>
       </div>
       <ul ref={strip} className={`strip mt-12 scrollbar-hide lg:mt-16 ${mouse ? "cursor-grab active:cursor-grabbing" : ""}`}>
-        {(mouse ? [0, 1] : [0]).map((set) => PHOTOS.map(([file, ratio, text], i) => (
+        {(mouse ? [0, 1] : [0]).map((set) => PHOTOS.map(([file, , text], i) => (
           <li key={file + set} data-again={set && !i ? "" : undefined} aria-hidden={set ? true : undefined}>
             <button type="button" tabIndex={set ? -1 : undefined} className="strip-photo group" onClick={(e) => (!e.detail || !dragged.current) && setOpen(i)} aria-label={`${text}. Look closer`}>
-              <span className="strip-frame" style={{ aspectRatio: ratio }}>
+              <span className="strip-frame">
                 <img src={src(file)} alt="" loading="lazy" draggable={false} />
               </span>
               <span className="mt-3 block text-[15px] text-mute transition-colors group-hover:text-ink">{text}</span>

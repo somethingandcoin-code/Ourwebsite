@@ -652,8 +652,9 @@ body {
 }
 .strip-frame {
   display: block;
-  height: clamp(320px, 56svh, 600px);
-  max-width: 86vw;
+  /* one size for every photo, whatever shape it was taken in */
+  width: min(86vw, clamp(240px, 42svh, 450px));
+  aspect-ratio: 3 / 4;
   overflow: hidden;
   border-radius: 20px;
   background: #e9ece8;
