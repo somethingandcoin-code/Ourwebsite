@@ -7,7 +7,7 @@ import Reveal from "../Reveal.jsx";
 const SHELVES = [
   {
     kind: "plants", to: "/shop", name: "Succulents", wall: "glass", top: 0.3478,
-    line: "Rosettes, aloes and cacti, each one potted and ready to give.",
+    line: "Rosettes, aloes and cacti, for a desk, a sill or someone you like.",
     things: [["collection/zebra", 0.778, 1], ["collection/echeveria", 1.151, 0.74], ["collection/cactus", 0.916, 0.86]],
   },
   {

@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import LightHero from "../components/ui/LightHero.jsx";
 import Shelves from "../components/home/Shelves.jsx";
 import PlantOne from "../components/home/PlantOne.jsx";
-import Stage from "../components/Stage.jsx";
 import Reveal from "../components/Reveal.jsx";
 import Footer from "../components/Footer.jsx";
 import TintPot from "../components/TintPot.jsx";
@@ -16,13 +15,19 @@ const POTS = [
   ["sculpted", "#EFE9DC", 1.027, 92],
 ];
 
+/** Where it goes, what arrives there, and a picture of it. */
+const DELIVERY = [
+  ["In Bengaluru", "Sets arrive planted and ready to give. DIY kits too, if they'd enjoy making it.", "care4", "A succulent planted in a terracotta pot on a sunny sill"],
+  ["Anywhere else", "Everything is sent as a DIY kit: pot, soil, plants and pieces, with a guide.", "care1", "The same pot, soil, succulent and crystals laid out, ready to plant"],
+];
+
 const ORDERING = [
   ["Fill your bag", "Take plants, pots and miniatures off the shelves, or plant a pot of your own."],
   ["Tell us where it goes", "Add the address, and a gift message if it's for someone else."],
   ["Confirm on WhatsApp", "Send us the order there. A person in Bengaluru replies to confirm stock and delivery."],
 ];
 
-/** What we are, what we sell, what we do with it, who it's for, and how to get one. In that order. */
+/** What we are, what we sell, what we do with it, how it arrives, and how to get one. In that order. */
 export default function Home() {
   const catalogue = useCatalogue();
   return (
@@ -30,35 +35,26 @@ export default function Home() {
       <LightHero />
       <Shelves catalogue={catalogue} />
       <PlantOne catalogue={catalogue} />
-      <Stage
-        items={catalogue.plants}
-        titleAs="h2"
-        drift
-        title="Meet the succulents."
-        intro="Potted by hand in Bengaluru. Pick one up for its price and how to look after it."
-        more={{ to: "/shop", label: "See all succulents" }}
-      />
 
-      <section data-nav="dark" className="relative overflow-hidden bg-forest text-white">
-        <img
-          src="/images/scenes/hero.webp"
-          alt="Three succulents in terracotta pots on a stone ledge against a deep green wall"
-          loading="lazy"
-          className="h-[100svh] min-h-[600px] w-full object-cover object-[82%_50%] lg:object-right"
-        />
-        <div className="absolute inset-0">
-          <div className="wrap flex h-full flex-col justify-start pt-28 lg:justify-center lg:pt-0">
-            <Reveal className="lg:max-w-[42vw]">
-              <h2 className="title-xl">Packed to be given.</h2>
-              <p className="lede mt-6 max-w-[38ch] !text-white/75">
-                Every order leaves us gift-ready, with a care guide inside. Flowers fade in days. This one keeps growing.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-                <Link to="/shop" className="btn btn-light">Choose a gift</Link>
-                <Link to="/about" className="link py-2">Read our story</Link>
-              </div>
-            </Reveal>
-          </div>
+      <section data-nav="dark" className="section bg-forest text-white">
+        <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-20">
+          <Reveal className="lg:order-last">
+            <h2 className="title-xl">Delivered planted, or as a kit.</h2>
+            <p className="lede mt-6 max-w-[38ch] !text-white/75">It depends on where it's going. A finished pot travels well across Bengaluru. For longer trips, we pack the pieces and you do the planting.</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <Link to="/sets" className="btn btn-light">See kits and sets</Link>
+              <Link to="/care" className="link py-2">How to plant a kit</Link>
+            </div>
+          </Reveal>
+          <ul className="grid grid-cols-2 gap-x-3 lg:gap-x-5">
+            {DELIVERY.map(([where, what, file, alt]) => (
+              <li key={where}>
+                <img src={`/images/scenes/${file}.webp`} alt={alt} loading="lazy" className="aspect-[4/5] w-full rounded-media object-cover" />
+                <h3 className="title-md mt-5">{where}</h3>
+                <p className="mt-2 max-w-[34ch] text-white/70">{what}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
