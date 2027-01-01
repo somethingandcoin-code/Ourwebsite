@@ -7,21 +7,20 @@ const FILL = "@%&#*+~";
 
 /** The pot from above, in text. Sand is raked round whatever stands in it. */
 function sketch(things, shape, sand) {
-  const n = shape === "square" ? 9 : 2;
-  const flat = shape === "oval" ? 0.7 : 1;
-  const inside = (u, v) => Math.abs(u) ** n + Math.abs(v / flat) ** n <= 1;
+  const n = shape.square ? 9 : 2;
+  const { wide, deep } = shape;
+  const inside = (u, v) => Math.abs(u / wide) ** n + Math.abs(v / deep) ** n <= 1;
   const rows = [];
   for (let r = 0; r < ROWS; r++) {
     const runs = [];
     for (let c = 0; c < COLS; c++) {
       const u = ((c + 0.5) / COLS) * 2 - 1;
       const v = ((r + 0.5) / ROWS) * 2 - 1;
-      const vs = v / flat;
       const within = inside(u, v);
       const rim = within && !(inside(u - 2 / COLS, v) && inside(u + 2 / COLS, v) && inside(u, v - 2 / ROWS) && inside(u, v + 2 / ROWS));
       let ch = " ", colour = sand;
       if (rim) {
-        const nx = Math.abs(u) ** (n - 1), ny = Math.abs(vs) ** (n - 1) / flat, len = Math.hypot(nx, ny);
+        const nx = Math.abs(u / wide) ** (n - 1) / wide, ny = Math.abs(v / deep) ** (n - 1) / deep, len = Math.hypot(nx, ny);
         ch = nx / len > 0.9 ? "|" : ny / len > 0.9 ? "-" : u * v > 0 ? "/" : "\\";
         colour = "#0c1714";
       } else if (within) {
@@ -30,7 +29,7 @@ function sketch(things, shape, sand) {
           const dx = u - t.u, dy = v - t.v;
           const d = Math.hypot(dx, dy);
           const edge = t.mini
-            ? (t.r * 0.86) / Math.max(Math.abs(dx), Math.abs(dy), 1e-6) * d
+            ? (t.r * 0.86) / Math.max(Math.abs(dx), Math.abs(dy) / t.long, 1e-6) * d
             : t.r * (0.74 + 0.26 * Math.abs(Math.cos((t.petals * Math.atan2(dy, dx)) / 2 + t.petals)));
           if (d < edge) {
             const k = d / edge;
@@ -62,19 +61,22 @@ function sketch(things, shape, sand) {
   return rows;
 }
 
-/** things: [{ key, label, name, x, y, r, colour, petals, mini }], x and y from -1 to 1. */
+/** things: [{ key, label, name, x, y, r, colour, petals, mini, long }], x and y from -1 to 1. `long` is how deep a miniature is for its width. shape: see `fromAbove`. */
 export default function AsciiMap({ things, shape, sand, onMove }) {
   const box = useRef(null);
   const drag = useRef(null);
-  const flat = shape === "oval" ? 0.7 : 1;
+  const { square, wide, deep } = shape;
+  // Sizes come as a share of the pot's width, which is less than the whole map for a deep, narrow pot
+  const reachX = (r) => Math.max(0.05, RIM * wide - r * 0.62);
+  const reachY = (r) => Math.max(0.05, RIM * deep - r * 0.62 * Math.min(1, deep / wide));
   const placed = useMemo(
-    () => things.map((t) => ({ ...t, u: t.x * (RIM - t.r * 0.62), v: t.y * (RIM - t.r * 0.62) * flat })),
-    [things, flat]
+    () => things.map((t) => { const r = t.r * wide; return { ...t, r, u: t.x * reachX(r), v: t.y * reachY(r) }; }),
+    [things, wide, deep] // eslint-disable-line react-hooks/exhaustive-deps
   );
   const rows = useMemo(() => sketch(placed, shape, sand), [placed, shape, sand]);
 
   const move = (t, x, y) => {
-    const far = Math.max(1, shape === "square" ? Math.max(Math.abs(x), Math.abs(y)) : Math.hypot(x, y));
+    const far = Math.max(1, square ? Math.max(Math.abs(x), Math.abs(y)) : Math.hypot(x, y));
     onMove(t.key, x / far, y / far);
   };
   const grab = (t) => (e) => {
@@ -85,8 +87,7 @@ export default function AsciiMap({ things, shape, sand, onMove }) {
     const d = drag.current;
     if (!d) return;
     const { width, height } = box.current.getBoundingClientRect();
-    const reach = RIM - d.t.r * 0.62;
-    move(d.t, d.x + ((e.clientX - d.dx) / width) * 2 / reach, d.y + ((e.clientY - d.dy) / height) * 2 / (reach * flat));
+    move(d.t, d.x + ((e.clientX - d.dx) / width) * 2 / reachX(d.t.r), d.y + ((e.clientY - d.dy) / height) * 2 / reachY(d.t.r));
   };
   const drop = () => { drag.current = null; };
   const keys = (t) => (e) => {

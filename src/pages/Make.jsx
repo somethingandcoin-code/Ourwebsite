@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useCatalogue } from "../lib/useCatalogue.js";
 import { useCart, formatINR, priceText } from "../context/CartContext.jsx";
-import { MOST, chosen, idea, miniSize, miniSpot, opening, parts, plantSize, read, room, sandColour, freeSpot, tooWide, write } from "../lib/make.js";
+import { MOST, chosen, idea, fromAbove, miniDepth, miniSize, miniSpot, opening, parts, plantSize, read, room, sandColour, freeSpot, tooBig, write } from "../lib/make.js";
 import { slugOf, smallCut } from "../lib/size.js";
 import { create, creating } from "../lib/create.js";
 import { keepLayout } from "../lib/layouts.js";
@@ -12,10 +12,6 @@ import Footer from "../components/Footer.jsx";
 import { Check, Close } from "../components/Icons.jsx";
 
 const TABS = [["pots", "Pot"], ["plants", "Plants"], ["minis", "Miniature"], ["sands", "Sand"]];
-const shapeOf = (pot) => {
-  const s = pot ? slugOf(pot) : "";
-  return s.startsWith("square") ? "square" : /oval|tray|elephant/.test(s) ? "oval" : "round";
-};
 const petals = (id) => 5 + ([...String(id)].reduce((n, c) => n + c.charCodeAt(0), 0) % 5);
 const words = (n) => ["no plants", "one plant", "two plants", "three plants"][n];
 
@@ -71,12 +67,13 @@ export default function Make() {
     key === "mini" ? { mini: { ...l.mini, x, y } } : { plants: l.plants.map((p) => (p.product.id === key ? { ...p, x, y } : p)) }
   ), [change]);
 
+  const shape = useMemo(() => fromAbove(layout?.pot), [layout?.pot]);
   const things = useMemo(() => {
     if (!layout?.pot) return [];
     const share = opening(layout.pot);
     const size = (w) => Math.max(0.16, Math.min(0.4, w / share));
     return [
-      ...(layout.mini ? [{ key: "mini", label: "M", mini: true, name: layout.mini.product.name, x: layout.mini.x, y: layout.mini.y, r: Math.min(layout.mini.product.widthIn ? 0.4 : 0.24, size(miniSize(layout.pot, layout.mini.product).width)), colour: "#8a5a2b" }] : []),
+      ...(layout.mini ? [{ key: "mini", label: "M", mini: true, name: layout.mini.product.name, x: layout.mini.x, y: layout.mini.y, r: Math.min(layout.mini.product.widthIn ? 0.4 : 0.24, size(miniSize(layout.pot, layout.mini.product).width)), long: miniDepth(layout.pot, layout.mini.product) / miniSize(layout.pot, layout.mini.product).width, colour: "#8a5a2b" }] : []),
       ...layout.plants.map(({ product, x, y }, i) => {
         const { width, colour } = plantSize(layout.pot, product);
         return { key: product.id, label: String(i + 1), name: product.name, x, y, r: size(width * 0.66), colour, petals: petals(product.id) };
@@ -179,8 +176,8 @@ export default function Make() {
 
               <div className="panel min-w-0 self-start p-4 max-lg:order-2 sm:p-6 lg:col-start-2 lg:row-span-2 lg:row-start-1" style={{ borderRadius: 20 }}>
                 <p className="flex justify-between text-sm text-mute"><span>From above</span><span>Drag to move</span></p>
-                <AsciiMap things={things} shape={shapeOf(layout?.pot)} sand={sandColour(layout?.sand)} onMove={move} />
-                {layout?.pot && tooWide(layout.pot, layout.mini?.product) && <p className="mt-1 text-sm text-ink">{layout.mini.product.name} is wider than this pot. Try a smaller miniature or a bigger pot.</p>}
+                <AsciiMap things={things} shape={shape} sand={sandColour(layout?.sand)} onMove={move} />
+                {layout?.pot && tooBig(layout.pot, layout.mini?.product) && <p className="mt-1 text-sm text-ink">{layout.mini.product.name} is too big for this pot. Try a smaller miniature or a bigger pot.</p>}
                 {crowded && <p className="mt-1 text-sm text-ink">This pot is happiest with {words(room(layout.pot))}.</p>}
 
                 <ul className="mt-4 border-t border-line">

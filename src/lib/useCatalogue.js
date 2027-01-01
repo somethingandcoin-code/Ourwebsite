@@ -20,7 +20,8 @@ function picture(url) {
 const publicText = (text) => (/second listing|duplicate|verify/i.test(text || "") ? "" : text || "");
 
 /** Inches, as measured in the billing app. Missing until someone has measured it. */
-const measured = ({ widthIn, heightIn }) => ({ widthIn: widthIn > 0 ? widthIn : null, heightIn: heightIn > 0 ? heightIn : null });
+const inches = (n) => (n > 0 ? n : null);
+const measured = (p) => ({ widthIn: inches(p.widthIn), depthIn: inches(p.depthIn), heightIn: inches(p.heightIn) });
 
 /** A listing that only exists in the billing app, sold from the bag. */
 const fromStock = (p) => ({

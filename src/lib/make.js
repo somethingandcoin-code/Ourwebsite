@@ -43,10 +43,27 @@ export const opening = (pot) => {
   const [a, b] = OPENING[slugOf(pot)];
   return (b - a) * potWidth(pot);
 };
+/** The opening from front to back. Without a measured depth: as deep as it is wide, or shallower for oval pots. */
+export const openingDepth = (pot) => {
+  const across = opening(pot);
+  if (!pot.depthIn || !realWidth(pot)) return across * (/oval|tray|elephant/.test(slugOf(pot)) ? 0.7 : 1);
+  const share = across / potWidth(pot);
+  const rim = share > 0.75 ? share : 0.92; // a small share means a trunk or handle is in the width, not in the depth
+  return Math.max(across * 0.35, Math.min(across * 2.2, pot.depthIn * INCH * rim));
+};
+/** The pot from above: its outline, and how wide and deep it is with the longer side as 1. */
+export const fromAbove = (pot) => {
+  if (!pot) return { square: false, wide: 1, deep: 1 };
+  const ratio = openingDepth(pot) / opening(pot);
+  return { square: slugOf(pot).startsWith("square"), wide: Math.min(1, 1 / ratio), deep: Math.min(1, ratio) };
+};
 /** How many plants this pot takes without crowding. */
-export const room = (pot) => (opening(pot) < 38 ? 1 : opening(pot) < 52 ? 2 : 3);
+export const room = (pot) => {
+  const long = Math.max(opening(pot), openingDepth(pot));
+  return long < 38 ? 1 : long < 52 ? 2 : 3;
+};
 
-const plantUnit = (pot) => Math.min(PLANT_IN * INCH, opening(pot) * 0.8);
+const plantUnit = (pot) => Math.min(PLANT_IN * INCH, Math.min(opening(pot), openingDepth(pot)) * 0.8);
 export const plantSize = (pot, product) => {
   const [w, aspect, base, , colour] = LIFT[slugOf(product)];
   const width = w * plantUnit(pot);
@@ -60,8 +77,10 @@ export const miniSize = (pot, product) => {
   const k = Math.min(1, (opening(pot) * 0.36) / width);
   return { width: width * k, height: height * k };
 };
-/** True when a measured miniature is wider than the pot it stands in. */
-export const tooWide = (pot, mini) => !!mini && !!realWidth(mini) && realWidth(mini) > opening(pot);
+/** From front to back. Most miniatures are about half as deep as they are wide. */
+export const miniDepth = (pot, product) => (product.depthIn ? product.depthIn * INCH : miniSize(pot, product).width * 0.5);
+/** True when a measured miniature is bigger than the opening it stands in. */
+export const tooBig = (pot, mini) => !!mini && ((realWidth(mini) ?? 0) > opening(pot) || (mini.depthIn ?? 0) * INCH > openingDepth(pot));
 export const sandColour = (sand) => (sand ? SAND[slugOf(sand)] : GRIT);
 
 export const chosen = ({ pot, plants, mini, sand }) => [pot, ...plants.map((p) => p.product), mini?.product, sand].filter(Boolean);
@@ -118,6 +137,7 @@ const any = (list) => list[Math.floor(Math.random() * list.length)];
 export function idea(stock) {
   const pot = any(stock.pots);
   const n = Math.min(room(pot), 3);
+  const minis = stock.minis.filter((m) => !tooBig(pot, m));
   const plants = [];
   while (plants.length < Math.min(n, stock.plants.length)) {
     const p = any(stock.plants);
@@ -126,7 +146,7 @@ export function idea(stock) {
   return {
     pot,
     plants: spread(plants),
-    mini: stock.minis.length && n > 1 ? { product: any(stock.minis), ...miniSpot } : null,
+    mini: minis.length && n > 1 ? { product: any(minis), ...miniSpot } : null,
     sand: Math.random() < 0.6 && stock.sands.length ? any(stock.sands) : null,
   };
 }

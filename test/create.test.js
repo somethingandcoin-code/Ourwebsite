@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { GET, POST } from "../api/create.js";
-import { freeSpot, miniSize, plantSize, potHeight, potWidth, read, room, tooWide, write } from "../src/lib/make.js";
+import { freeSpot, fromAbove, miniSize, plantSize, potHeight, potWidth, read, room, tooBig, write } from "../src/lib/make.js";
 
 const jpeg = "/9j/" + "A".repeat(400);
 const post = (body, who = "1.1.1.1") =>
@@ -66,6 +66,10 @@ test("measured pots and miniatures are drawn to one scale with the 2 inch plants
   assert.ok(Math.abs(plantSize(five, jade).width / inch - 2 * 1.129) < 1e-9); // leaves spread a little past a 2 inch pot
   assert.equal(potWidth(pot({ heightIn: 4 })), potWidth(five)); // only the height was measured
   assert.ok(potWidth(pot()) > 0); // nobody has measured it yet
-  assert.equal(tooWide(five, mini({ widthIn: 6 })), true);
-  assert.equal(tooWide(five, mini()), false);
+  assert.equal(tooBig(five, mini({ widthIn: 6 })), true);
+  assert.equal(tooBig(five, mini()), false);
+  assert.equal(tooBig(pot({ widthIn: 5, depthIn: 2, heightIn: 4 }), mini({ widthIn: 1, depthIn: 2.5 })), true); // too deep
+  assert.deepEqual(fromAbove(pot({ widthIn: 5, depthIn: 5 })), { square: false, wide: 1, deep: 1 });
+  assert.equal(fromAbove(pot({ widthIn: 6, depthIn: 3 })).deep, 0.5);
+  assert.equal(fromAbove(pot({ widthIn: 3, depthIn: 6 })).wide, 0.5);
 });
