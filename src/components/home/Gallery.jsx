@@ -98,7 +98,7 @@ export default function Gallery() {
               <Link to="/make" className="btn btn-primary">Make one of your own</Link>
               {mouse && (
                 <button type="button" onClick={() => setStopped((v) => !v)} aria-label={stopped ? "Let the photos move" : "Pause the moving photos"}
-                  className="grid h-12 w-12 place-items-center rounded-panel bg-stage text-mute transition-colors hover:text-ink">
+                  className="grid h-14 w-14 place-items-center rounded-[14px] bg-stage text-mute transition-colors hover:text-ink">
                   {stopped ? <Play /> : <Pause />}
                 </button>
               )}

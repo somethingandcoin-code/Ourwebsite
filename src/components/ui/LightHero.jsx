@@ -226,7 +226,7 @@ export default function LightHero() {
             <span ref={layer} aria-hidden className="pointer-events-none absolute inset-0" />
             <Link
               to="/shop"
-              className="stone relative z-10 grid h-[124px] w-[124px] place-items-center text-center text-[15px] font-medium leading-tight text-ink lg:h-[144px] lg:w-[144px]"
+              className="stone relative z-10 grid h-[136px] w-[136px] place-items-center text-center text-[17px] font-medium leading-tight text-ink lg:h-[160px] lg:w-[160px] lg:text-[18px]"
               onPointerEnter={(e) => e.pointerType === "mouse" && rosettes.current.start()}
               onPointerLeave={() => rosettes.current.stop()}
               onFocus={(e) => e.currentTarget.matches(":focus-visible") && rosettes.current.start()}

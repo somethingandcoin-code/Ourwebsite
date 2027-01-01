@@ -41,8 +41,8 @@ export default function Tray() {
             <span className="font-medium">{priced.length ? formatINR(total) : "No price yet"}</span>
             {asks > 0 && priced.length > 0 && <span className="text-mute"> and {asks} to ask about</span>}
           </p>
-          <Link to={linkFor(items)} className="btn bg-stage max-md:px-3.5">Try in a pot</Link>
-          <button type="button" onClick={bagAll} disabled={!priced.length} className="btn btn-primary max-md:px-3.5 disabled:opacity-40">Add to bag</button>
+          <Link to={linkFor(items)} className="btn bg-stage max-md:px-3 max-md:text-base">Try in a pot</Link>
+          <button type="button" onClick={bagAll} disabled={!priced.length} className="btn btn-primary max-md:px-3 max-md:text-base disabled:opacity-40">Add to bag</button>
         </div>
       </div>
     </div>
