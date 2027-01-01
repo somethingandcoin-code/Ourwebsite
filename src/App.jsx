@@ -1,10 +1,12 @@
 import { useEffect } from "react";
-import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { CartProvider } from "./context/CartContext.jsx";
 import Navbar from "./components/Navbar.jsx";
 import CartDrawer from "./components/CartDrawer.jsx";
 import CartToast from "./components/CartToast.jsx";
+import { closeUp } from "./data/products.js";
 import Home from "./pages/Home.jsx";
+// import PlantPage from "./pages/PlantPage.jsx";
 import About from "./pages/About.jsx";
 import Care from "./pages/Care.jsx";
 import Benefits from "./pages/Benefits.jsx";
@@ -26,6 +28,12 @@ function ScrollToTop() {
   return null;
 }
 
+/** Old links to a single plant open its close-up in the room. */
+function ToShelf() {
+  const { id } = useParams();
+  return <Navigate to={closeUp({ id, category: "plants" })} replace />;
+}
+
 export default function App() {
   return (
     <CartProvider>
@@ -33,11 +41,11 @@ export default function App() {
       <ScrollToTop />
       <Navbar />
       <Routes>
-        {/* One element for both paths keeps the stage mounted while it animates */}
-        <Route element={<Home />}>
-          <Route path="/" element={null} />
-          <Route path="/product/:id" element={null} />
-        </Route>
+        <Route path="/" element={<Home />} />
+        {/* The single-plant page is switched off: a plant is shown on its shelf instead, and old links go there.
+            To bring it back, use this in place of the two routes around it, and see PlantPage.jsx and pathFor in data/products.js.
+        <Route path="/product/:id" element={<PlantPage />} /> */}
+        <Route path="/product/:id" element={<ToShelf />} />
         <Route element={<Sets />}>
           <Route path="/sets" element={null} />
           <Route path="/sets/:id" element={null} />

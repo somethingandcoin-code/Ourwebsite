@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useCart, priceLabel, priceText } from "../../context/CartContext.jsx";
 import { useTray } from "../../context/TrayContext.jsx";
 import { airLine, factsFor, petsLine, SOURCES } from "../../data/plantFacts.js";
-import { pathFor } from "../../data/products.js";
 import { canMake, linkFor } from "../../lib/make.js";
 import { whatsapp } from "../../lib/links.js";
 import { smallCut } from "../../lib/size.js";
@@ -92,7 +91,8 @@ export default function CloseUp({ product, place, one, button, onStep, onClose }
               {SOURCES.map(([label, href]) => <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="link py-1.5">{label}</a>)}
             </p>
           )}
-          {!product.fromStock && <Link to={pathFor(product)} className="link mt-3 inline-block py-1.5 text-[15px]">More photos</Link>}
+          {/* Led to the single-plant page, which is switched off (see App.jsx)
+          {!product.fromStock && <Link to={pathFor(product)} className="link mt-3 inline-block py-1.5 text-[15px]">More photos</Link>} */}
         </div>
       </div>
 

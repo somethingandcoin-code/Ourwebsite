@@ -407,7 +407,8 @@ export const products = [...plants, ...sets];
 /** Billing-app listings without a studio photo have no page of their own. */
 export const pathFor = (item) => {
   if (item.fromStock) return "/shop";
-  return item.category === "plants" ? `/product/${item.id}` : `/sets/${item.id}`;
+  // The single-plant page is switched off (see App.jsx). It was `/product/${item.id}`.
+  return item.category === "plants" ? closeUp(item) : `/sets/${item.id}`;
 };
 
 /** The room an item stands in, opened with the camera on it. Only for things with a cut-out. */

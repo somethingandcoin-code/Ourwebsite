@@ -579,6 +579,60 @@ body {
   }
 }
 
+/* Home: three doors into the shop, each a piece of the room behind it. See components/home/Shelves.jsx */
+.door-view {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 5 / 4;
+  border-radius: 20px;
+  container-type: inline-size;
+}
+@media (min-width: 768px) {
+  .door-view {
+    aspect-ratio: 1 / 0.9;
+  }
+}
+.door-wall {
+  /* the wall is 2.1 cards high, so one board shows and it lies at the same height on all three */
+  position: absolute;
+  top: calc((0.72 - var(--shelf) * 2.1) * 100%);
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: 210%;
+  transform: translateX(-50%);
+}
+.door-things {
+  position: absolute;
+  inset: auto 0 27.4%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.door-thing {
+  position: relative;
+  transform-origin: 50% 100%;
+  transition: transform 0.45s var(--ease-out);
+}
+.door-thing::before {
+  content: "";
+  position: absolute;
+  inset: auto 4% -4px;
+  height: 11px;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(28, 18, 8, 0.5), transparent 100%);
+}
+.door-thing img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .door:hover .door-thing {
+    transform: scale(1.05);
+  }
+}
+
 /* Room: shelves you walk along, see components/room */
 .room-scroll {
   cursor: grab;

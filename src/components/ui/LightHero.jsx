@@ -23,7 +23,7 @@ const BRANCH = [
 ];
 const REST = [0.56, 0.37]; // the largest echeveria
 
-const LINES = [["Give", "it", "light."], ["Watch", "it", "grow."]];
+const LINES = [["Succulent", "gifts,"], ["potted", "by", "hand."]];
 
 const branchY = (x) => {
   if (x <= BRANCH[0][0]) return BRANCH[0][1];
@@ -209,12 +209,12 @@ export default function LightHero() {
       <div aria-hidden className="light-ground pointer-events-none absolute inset-0" />
 
       <div className="wrap pointer-events-none relative flex h-full flex-col justify-between pb-8 pt-28 lg:pb-12 lg:pt-36">
-        <h1 className="title-xl" aria-label="Give it light. Watch it grow.">
+        <h1 className="title-xl" aria-label="Succulent gifts, potted by hand.">
           {LINES.map((line, l) => (
             <span key={l} aria-hidden className="block">
               {line.map((word, i) => (
                 <span key={word + i} className="-mb-[0.14em] mr-[0.24em] inline-block overflow-hidden pb-[0.14em]">
-                  <span className="light-word inline-block" style={{ animationDelay: `${220 + (l * 3 + i) * 70}ms` }}>{word}</span>
+                  <span className="light-word inline-block" style={{ animationDelay: `${220 + (l * LINES[0].length + i) * 70}ms` }}>{word}</span>
                 </span>
               ))}
             </span>
@@ -236,8 +236,9 @@ export default function LightHero() {
               <span className="relative">Shop<br />succulents</span>
             </Link>
           </span>
-          <p className="lede relative z-20 order-first max-w-[34ch] animate-rise !text-white/80 lg:order-none lg:pb-5" style={{ animationDelay: "560ms" }}>
-            Succulents, picked and potted in Bengaluru. Move the light to find them.
+          <p className="lede relative z-20 order-first pointer-events-auto max-w-[40ch] animate-rise !text-white/80 lg:order-none lg:pb-3" style={{ animationDelay: "560ms" }}>
+            Something &amp; Co is a plant shop in Bengaluru. Choose a succulent that's ready to give, or{" "}
+            <Link to="/make" className="link text-white">make your own</Link> with a pot and a miniature.
           </p>
         </div>
       </div>

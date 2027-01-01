@@ -43,8 +43,11 @@ function sandTile(colour, coarse) {
   return c;
 }
 
-/** Draws the pot from the side, from real cut-outs. Resolves false if a newer layout took over while pictures loaded. */
-export async function draw(canvas, layout, current) {
+/**
+ * Draws the pot from the side, from real cut-outs. Resolves false if a newer layout took over while pictures loaded.
+ * `shown` can keep things back without changing the scale, to show a pot being planted step by step.
+ */
+export async function draw(canvas, layout, current, shown = () => true) {
   const { pot, plants, mini, sand } = layout;
   const things = [
     ...plants.map((p) => ({ ...p, ...(pot ? plantSize(pot, p.product) : {}), src: `/images/lift/${slugOf(p.product)}.webp`, plant: true })),
@@ -111,6 +114,7 @@ export async function draw(canvas, layout, current) {
   }
 
   things.forEach((t, i) => {
+    if (!shown(t)) return;
     const deep = (t.y + 1) / 2;
     const k = 0.92 + deep * 0.12;
     const w = t.width * u * k, h = t.height * u * k;
