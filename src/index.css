@@ -633,6 +633,31 @@ body {
   box-shadow: 0 1px 2px rgba(28, 18, 8, 0.35);
   transition: background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
 }
+.room[data-close] .room-ticket {
+  /* a shelf tag with the name on it, since there is no pointing at things on a phone */
+  display: block;
+  place-items: normal;
+  width: max-content;
+  height: auto;
+  padding: 3px 7px;
+  line-height: 15px;
+  text-align: center;
+}
+.room-tag {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+}
+.room[data-close] .room-halo {
+  width: 44px;
+}
+.room[data-close] .room-ticket svg {
+  margin: 1px auto;
+}
+.room[data-close] .room-scroll {
+  touch-action: pan-x;
+}
 .room-scroll[data-near] .room-ticket {
   opacity: 0; /* the card says it, and the tray stands here */
 }
@@ -714,6 +739,22 @@ body {
 }
 .room-item .room-sharp[data-ready] {
   opacity: 1;
+}
+/* Between two rooms: a plain post, and the next room's name on its wall */
+.room-post {
+  position: absolute;
+  inset-block: 0;
+  background: linear-gradient(90deg, #cfcac0, #f1eee7 32%, #e6e2d9 68%, #bdb7ab);
+  box-shadow: -14px 0 26px -10px rgba(20, 16, 10, 0.38), 18px 0 34px -10px rgba(20, 16, 10, 0.42);
+}
+.room-sign {
+  position: absolute;
+  color: #0c1714;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.room-sign[data-away] {
+  opacity: 0;
 }
 .room-halo {
   position: absolute;

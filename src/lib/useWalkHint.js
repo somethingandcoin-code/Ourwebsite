@@ -79,7 +79,7 @@ export function useWalkHint(scroller, ready) {
     // Any touch, scroll or key hands the shelf straight back, from wherever it is
     const grab = () => stop();
     const point = () => { moved = performance.now(); };
-    const push = (e) => { if (e.type === "touchmove" || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey) touched = performance.now(); };
+    const push = () => { touched = performance.now(); };
     const scroll = () => {
       if (frame || walked || !("dragging" in el.dataset || performance.now() - touched < 400)) return;
       knowsHow();

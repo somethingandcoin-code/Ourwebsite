@@ -16,12 +16,13 @@ import { TrayProvider } from "./context/TrayContext.jsx";
 import CustomPots from "./pages/CustomPots.jsx";
 
 function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, state } = useLocation();
   useEffect(() => {
+    if (state?.walked) return; // scrolled there, so already in the right place
     const target = hash && document.getElementById(hash.slice(1));
     if (target) target.scrollIntoView({ behavior: "instant" });
     else window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname, hash]);
+  }, [pathname, hash]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }
 
@@ -41,9 +42,12 @@ export default function App() {
           <Route path="/sets" element={null} />
           <Route path="/sets/:id" element={null} />
         </Route>
-        <Route path="/shop" element={<Shelf kind="plants" />} />
-        <Route path="/shop/pots" element={<Shelf kind="pots" />} />
-        <Route path="/shop/miniatures" element={<Shelf kind="miniatures" />} />
+        {/* One walk through all three, so the address changes without the rooms starting over */}
+        <Route element={<Shelf />}>
+          <Route path="/shop" element={null} />
+          <Route path="/shop/pots" element={null} />
+          <Route path="/shop/miniatures" element={null} />
+        </Route>
         <Route path="/extras" element={<Navigate to="/shop/pots" replace />} />
         <Route path="/make" element={<Make />} />
         <Route path="/pots" element={<CustomPots />} />

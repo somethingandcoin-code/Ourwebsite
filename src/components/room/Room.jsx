@@ -16,28 +16,43 @@ const WALLS = {
 const TALLEST = 0.163; // of the wall height, for the tallest thing on a shelf
 const WOOD = 0.034;
 
-const hash = (s) => [...String(s)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Stands everything on three shelves, always filling the shortest one next. A short list spreads out over the wall. */
-function arrange(items, height, start, wide) {
-  const ends = [start, start, start];
-  const placed = items.map((product) => {
-    const h = (standing(product) / 100) * TALLEST * height;
-    const w = h * product.ratio;
-    const slot = Math.max(w, 58);
-    const row = ends.indexOf(Math.min(...ends));
-    const gap = height * (0.028 + (hash(product.id) % 10) * 0.0032);
-    const x = ends[row] + gap + (slot - w) / 2;
-    ends[row] += gap + slot;
-    return { product, row, x, w, h };
+/**
+ * How the wall fits the screen. Wide screens show all of it. A phone steps closer: the wall is taller than the screen,
+ * and two shelves fill the space between the buttons and the tray, or three when there is height for them.
+ */
+function fit(w, h) {
+  if (w >= 768) return { w, h, wall: h, top: 0, rows: 3, close: false };
+  const above = 128, below = 144; // the tray has its own place, so nothing moves when it arrives
+  const room = Math.max(260, h - above - below);
+  const rows = room / 0.665 >= 860 ? 3 : 2;
+  const wall = Math.min(1080, room / (rows === 3 ? 0.665 : 0.445));
+  const foot = (rows === 3 ? 0.811 : 0.578) + WOOD;
+  return { w, h, wall, top: Math.min(0, h - below - foot * wall), rows, close: true };
+}
+
+/** Stands everything in straight columns, top shelf to bottom. A short list spreads out over the wall, still in columns. */
+function arrange(items, { w: wide, wall, rows, close }, start) {
+  if (!items.length) return [[], start];
+  const sizes = items.map((product) => {
+    const h = (standing(product) / 100) * TALLEST * wall;
+    return { product, w: h * product.ratio, h };
   });
-  const end = Math.max(...ends);
-  if (!placed.length || end > wide * 0.8) return [placed, end];
-  const k = Math.min(2.1, (wide - start * 2) / end);
-  const shift = (wide - end * k) / 2;
-  for (const p of placed) p.x = shift + (p.x + p.w / 2) * k - p.w / 2;
-  return [placed, wide - 40];
+  const columns = Math.ceil(items.length / rows);
+  let pitch = close ? wide / 2.7 : Math.max(58, ...sizes.map((s) => s.w)) + wall * 0.042;
+  let from = close ? 8 : start + wall * 0.03;
+  let end = from + columns * pitch;
+  if (end <= wide * 0.8) {
+    pitch *= Math.min(2.1, (wide - start * 2) / (columns * pitch));
+    from = (wide - columns * pitch) / 2;
+    end = wide - 40;
+  }
+  const most = pitch * 0.9;
+  return [sizes.map(({ product, w, h }, i) => {
+    const k = Math.min(1, most / w);
+    return { product, row: i % rows, x: from + (Math.floor(i / rows) + 0.5) * pitch - (w * k) / 2, w: w * k, h: h * k, pitch };
+  }), end];
 }
 
 /** The picked thing travels from its shelf to the tray. */
@@ -112,8 +127,37 @@ function useDrag(ref) {
   }, [ref]);
 }
 
+/** Scrolling down walks along too, since the room has nowhere else to go. Eased, so a mouse wheel does not jump. */
+function useWheel(section, ref) {
+  useEffect(() => {
+    const box = section.current, el = ref.current;
+    let to = null, t = 0, frame = 0;
+    const stop = () => { cancelAnimationFrame(frame); to = null; };
+    const glide = (now) => {
+      const d = to - el.scrollLeft;
+      if (Math.abs(d) < 1) { el.scrollLeft = to; to = null; return; }
+      el.scrollLeft += d * (1 - Math.exp(-(now - t) / 80)) || Math.sign(d);
+      t = now;
+      frame = requestAnimationFrame(glide);
+    };
+    const wheel = (e) => {
+      if (e.ctrlKey || "near" in el.dataset) return;
+      if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return stop(); // sideways already
+      e.preventDefault();
+      const by = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? el.clientWidth * 0.8 : 1);
+      const fresh = to == null;
+      to = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, (fresh ? el.scrollLeft : to) + by));
+      if (calm()) { el.scrollLeft = to; to = null; return; }
+      if (fresh) { t = performance.now(); frame = requestAnimationFrame(glide); }
+    };
+    box.addEventListener("wheel", wheel, { passive: false });
+    window.addEventListener("pointerdown", stop);
+    return () => { stop(); box.removeEventListener("wheel", wheel); window.removeEventListener("pointerdown", stop); };
+  }, [section, ref]);
+}
+
 /** Where the camera stands for one thing: how much closer, and how far the wall moves. */
-function shot({ row, x, w, h }, { w: W, h: H }, shelf, scrolled) {
+function shot({ row, x, w, h }, { w: W, h: H, wall, top: wallTop }, shelf, scrolled) {
   const wide = W >= 900;
   const left = wide ? Math.max(20, (W - 1680) / 2) : 0;
   const right = wide ? W - Math.min(W * 0.36, 440) - left - 40 : W;
@@ -123,49 +167,88 @@ function shot({ row, x, w, h }, { w: W, h: H }, shelf, scrolled) {
   return {
     scale,
     x: (left + right) / 2 + scrolled - (x + w / 2) * scale,
-    y: base - shelf * H * scale,
+    y: base - (wallTop + shelf * wall) * scale,
   };
 }
 
+/** Stands the rooms side by side: where each one starts, and everything in them. */
+function build(rooms, size, arrived) {
+  const start = Math.max(4, Math.min(52, size.w * 0.034) - size.wall * 0.03);
+  const open = rooms.filter((r) => r.items.length || r.kind === arrived);
+  const placed = [], segs = [];
+  let x = 0, end = 0;
+  open.forEach((room, i) => {
+    const lead = i ? Math.round(size.close ? size.w * 0.5 : Math.min(size.w * 0.72, size.wall * 0.42)) : 0; // the way in, with the room's name
+    const [list, stop] = arrange(room.items, size, start);
+    const last = i === open.length - 1;
+    const w = lead + (last ? Math.max(size.w, stop + (size.close ? size.wall * 0.09 + 320 : 540)) : Math.max(size.w * 0.8, stop + size.wall * 0.06));
+    list.forEach((p, n) => placed.push({ ...p, x: x + lead + p.x, room, n, of: list.length }));
+    segs.push({ room, x, w, lead, end: x + lead + stop });
+    end = x + lead + stop;
+    x += w;
+  });
+  return { placed, segs, end, width: x };
+}
+const shelfAt = (size, room, row) => size.top + WALLS[room.wall].shelves[row] * size.wall;
+const EMPTY = { placed: [], segs: [], end: 0, width: 0 };
+
 /**
+ * One long walk through every room. `kind` is the room being looked at, which follows the scrolling through `onCross`.
+ * `arrived` changes when someone asks for a room by name, and takes them to its start.
  * `openId` is the thing the camera is on. The page keeps it in the address, so Back steps away from it.
  */
-export default function Room({ title, note, hint, more, wall, items, next, tools, floor, openId, onOpen, onMove, onClose }) {
-  const { ratio, shelves } = WALLS[wall];
+export default function Room({ rooms, kind, arrived, note, hint, next, tools, floor, openId, onCross, onOpen, onMove, onClose }) {
   const section = useRef(null);
   const scroller = useRef(null);
   const plane = useRef(null);
   const near = useRef(false);
+  const anchor = useRef({ kind: arrived.kind, dx: 0 }); // where we stand, so rooms can change size around us
+  const seen = useRef({});
   const [size, setSize] = useState(null);
-  const [ends, setEnds] = useState([true, false]); // at the start, at the end
+  const [ends, setEnds] = useState([true, false, false]); // at the very start, at the end of this room, at the very end
   const { has, items: tray } = useTray();
+  const here = rooms.find((r) => r.kind === kind);
 
   useLayoutEffect(() => {
     const el = section.current;
-    const read = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    const read = () => setSize(fit(el.clientWidth, el.clientHeight));
     read();
     const watch = new ResizeObserver(read);
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
   useDrag(scroller);
+  useWheel(section, scroller);
 
-  const [placed, end] = useMemo(
-    () => (size ? arrange(items, size.h, Math.max(4, Math.min(52, size.w * 0.034) - size.h * 0.03), size.w) : [[], 0]),
-    [items, size]
-  );
-  const width = size ? Math.max(size.w, end + (next ? Math.min(size.w * 0.92, 540) : 40)) : 0;
-  const bay = size ? size.h * ratio : 1;
-  const at = placed.findIndex((p) => p.product.id === openId);
-  const open = at < 0 ? null : placed[at];
+  const { placed, segs, end, width } = useMemo(() => (size ? build(rooms, size, arrived.kind) : EMPTY), [rooms, size, arrived.kind]);
+  const open = (openId && placed.find((p) => p.product.id === openId)) || null;
+  const mine = open && placed.filter((p) => p.room === open.room);
+  const from = segs.find((g) => g.room.kind === arrived.kind)?.x ?? 0;
+  const follows = segs[segs.findIndex((g) => g.room.kind === kind) + 1];
 
-  const readEnds = useCallback(() => {
+  const look = useCallback(() => {
     const el = scroller.current;
-    if ("peek" in el.dataset) return; // sliding by itself for a moment
-    const now = [el.scrollLeft < 8, el.scrollLeft + el.clientWidth > end + 24]; // the last thing is in view
-    setEnds((was) => (was[0] === now[0] && was[1] === now[1] ? was : now));
-  }, [end]);
-  useEffect(() => { if (!openId) readEnds(); }, [width, size, openId, readEnds]);
+    if (!segs.length || "peek" in el.dataset) return; // sliding by itself for a moment
+    const x = el.scrollLeft, w = el.clientWidth;
+    const seg = [...segs].reverse().find((g) => g.x <= x + w / 2) || segs[0];
+    anchor.current = { kind: seg.room.kind, dx: x - seg.x };
+    const now = [x < 8, x + w > seg.end + 24, x + w > end + 24]; // the last thing is in view
+    setEnds((was) => (was.every((v, i) => v === now[i]) ? was : now));
+    if (!openId) onCross(seg.room.kind);
+  }, [segs, end, openId, onCross]);
+
+  // Stand at the start of a room that was asked for or narrowed down, and stay put when rooms before it grow
+  useLayoutEffect(() => {
+    if (!segs.length) return;
+    const was = seen.current;
+    const filters = Object.fromEntries(rooms.map((r) => [r.kind, r.filter]));
+    if (was.arrived !== arrived) anchor.current = { kind: arrived.kind, dx: 0 };
+    else if (was.filters[anchor.current.kind] !== filters[anchor.current.kind]) anchor.current.dx = 0;
+    seen.current = { arrived, filters };
+    const seg = segs.find((g) => g.room.kind === anchor.current.kind);
+    if (seg) scroller.current.scrollLeft = seg.x + anchor.current.dx;
+  }, [segs, rooms, arrived]);
+  useEffect(() => { if (!openId) look(); }, [openId, look]);
 
   // The camera. Scrolling stays where it is and the wall itself moves closer.
   useLayoutEffect(() => {
@@ -175,7 +258,7 @@ export default function Room({ title, note, hint, more, wall, items, next, tools
     if (open) {
       const seen = open.x >= el.scrollLeft && open.x + open.w <= el.scrollLeft + size.w;
       if (!near.current && !seen) { el.scrollLeft = middle; wallEl.getBoundingClientRect(); } // came from a link
-      const s = shot(open, size, shelves[open.row], el.scrollLeft);
+      const s = shot(open, size, WALLS[open.room.wall].shelves[open.row], el.scrollLeft);
       near.current = { middle, s };
       el.dataset.near = "";
       wallEl.style.transform = `translate(${s.x}px, ${s.y}px) scale(${s.scale})`;
@@ -194,11 +277,12 @@ export default function Room({ title, note, hint, more, wall, items, next, tools
       wallEl.style.transform = "translate(0px, 0px) scale(1)";
       delete el.dataset.near;
     }
-  }, [openId, open, size, shelves, width]);
+  }, [openId, open, size, width]);
 
   const hinting = useWalkHint(scroller, placed.length > 0 && end > size.w);
-  const go = (d) => { knowsHow(); scroller.current.scrollBy({ left: d * size.w * 0.7, behavior: calm() ? "auto" : "smooth" }); };
-  const step = useCallback((d) => onMove(placed[(at + d + placed.length) % placed.length].product), [at, placed, onMove]);
+  const walk = (to) => { knowsHow(); scroller.current.scrollTo({ left: to, behavior: calm() ? "auto" : "smooth" }); };
+  const go = (d) => walk(scroller.current.scrollLeft + d * size.w * 0.7);
+  const step = useCallback((d) => onMove(mine[(open.n + d + mine.length) % mine.length].product), [open, mine, onMove]);
   const button = useCallback((id) => scroller.current?.querySelector(`[data-id="${CSS.escape(id)}"]`), []);
   const leave = useCallback(() => {
     const was = button(openId);
@@ -206,39 +290,69 @@ export default function Room({ title, note, hint, more, wall, items, next, tools
     requestAnimationFrame(() => was?.focus({ preventScroll: true }));
   }, [button, openId, onClose]);
 
+  // On a phone, a swipe over the thing itself goes to the one next to it
+  const finger = useRef(null);
+  const swipe = {
+    onTouchStart: (e) => { finger.current = open && e.touches.length === 1 && !e.target.closest(".near-card") ? [e.touches[0].clientX, e.touches[0].clientY] : null; },
+    onTouchEnd: (e) => {
+      if (!finger.current || !open) return;
+      const dx = e.changedTouches[0].clientX - finger.current[0], dy = e.changedTouches[0].clientY - finger.current[1];
+      finger.current = null;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5 && open.of > 1) { e.preventDefault(); step(dx < 0 ? 1 : -1); }
+    },
+  };
+
   return (
-    <section ref={section} aria-label={title} className="room relative h-[100svh] max-h-[1000px] min-h-[600px] overflow-hidden">
-      <h1 className="sr-only">{title}</h1>
-      <div ref={scroller} onScroll={readEnds} onClick={(e) => open && !e.target.closest(".room-item") && leave()}
+    <section ref={section} aria-label={here.title} className="room relative h-[100dvh] min-h-[440px] overflow-hidden" data-close={size?.close ? "" : undefined} {...swipe}>
+      <h1 className="sr-only">{here.title}</h1>
+      <div ref={scroller} onScroll={look} onClick={(e) => open && !e.target.closest(".room-item") && leave()}
         className="room-scroll absolute inset-0 overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-hide">
         <div ref={plane} className="room-plane relative h-full" style={{ width }}>
-          {/* One more piece of wall on the left, for when the camera is on the first things */}
-          <div className="absolute inset-y-0 right-0 overflow-hidden" style={{ left: -bay }} aria-hidden>
-            {size && Array.from({ length: Math.ceil(width / bay) + 1 }, (_, i) => (
-              <img key={i} src={`/images/room/${wall}.webp`} alt="" draggable={false} className="absolute top-0 h-full max-w-none"
-                style={{ left: i * (bay - 1) + 1, width: bay, transform: i % 2 ? undefined : "scaleX(-1)" }} />
-            ))}
-          </div>
+          {size && segs.map(({ room, x, w, lead }, i) => {
+            const bay = size.wall * WALLS[room.wall].ratio;
+            const before = i ? 0 : bay; // one more piece of wall on the far left, for when the camera is on the first things
+            return (
+              <div key={room.kind}>
+                <div className="absolute inset-y-0 overflow-hidden" style={{ left: x - before, width: w + before }} aria-hidden>
+                  {Array.from({ length: Math.ceil((w + before) / (bay - 1)) }, (_, n) => (
+                    <img key={n} src={`/images/room/${room.wall}.webp`} alt="" draggable={false} className="absolute max-w-none"
+                      style={{ left: n * (bay - 1), width: bay, top: size.top, height: size.wall, transform: (n + i) % 2 ? undefined : "scaleX(-1)" }} />
+                  ))}
+                </div>
+                {i > 0 && (
+                  <>
+                    <div className="room-post" style={{ left: x, width: Math.max(16, size.wall * 0.026) }} aria-hidden />
+                    <p className="room-sign" data-away={open ? "" : undefined} style={{ left: x + size.wall * (size.close ? 0.05 : 0.085), width: lead - size.wall * (size.close ? 0.05 : 0.085), top: shelfAt(size, room, 0) + size.wall * 0.065 }}>
+                      <span className="title-lg block">{room.title}</span>
+                      <span className="mt-1 block text-[15px]">{room.items.length} {room.items.length === 1 ? room.one : room.many}</span>
+                    </p>
+                  </>
+                )}
+              </div>
+            );
+          })}
           <ul>
-            {placed.map(({ product, row, x, w, h }) => {
+            {placed.map(({ product, row, x, w, h, room, pitch }) => {
               const here = product.id === openId;
+              const away = x - from; // how far from where we came in
               return (
                 <li key={product.id}>
                   <button
                     type="button"
                     className="room-item"
                     data-id={product.id}
-                    data-first={x < size.w || undefined}
+                    data-first={(away >= 0 && away < size.w) || undefined}
                     data-open={here || undefined}
                     tabIndex={open && !here ? -1 : undefined}
                     aria-label={`${product.name}, ${priceLabel(product)}${has(product.id) ? ", on your tray" : ""}. ${here ? "Step back" : "Look closer"}`}
-                    style={{ left: x, width: w, height: h, top: shelves[row] * size.h - h + size.h * 0.004, "--late": `${(x / size.w) * 260 + row * 50}ms` }}
-                    onClick={() => (here ? leave() : open ? onMove(product) : onOpen(product))}
+                    style={{ left: x, width: w, height: h, top: shelfAt(size, room, row) - h + size.wall * 0.004, "--late": `${(Math.max(0, away) / size.w) * 260 + row * 50}ms` }}
+                    onClick={() => (here ? leave() : !open ? onOpen(product, room.kind) : open.room === room ? onMove(product) : leave())}
                   >
-                    <img src={smallCut(product)} alt="" loading={x < size.w * 1.6 ? "eager" : "lazy"} draggable={false} />
+                    <img src={smallCut(product)} alt="" loading={away >= 0 && away < size.w * 1.6 ? "eager" : "lazy"} draggable={false} />
                     {here && <img className="room-sharp" src={product.cut} alt="" draggable={false} onLoad={(e) => { e.currentTarget.dataset.ready = ""; }} />}
                     <span className="room-name">{product.name}</span>
-                    <span className="room-ticket tnum" data-on={has(product.id) || undefined} style={{ top: h + size.h * (WOOD / 2 - 0.002) }}>
+                    <span className="room-ticket tnum" data-on={has(product.id) || undefined} style={{ top: h + size.wall * (WOOD / 2 - 0.002) + (size.close ? 5 : 0), maxWidth: size.close ? pitch - 8 : undefined }}>
+                      {size.close && <span className="room-tag">{product.name}</span>}
                       {has(product.id) ? <Check /> : product.price == null ? "Ask" : priceText(product.price)}
                     </span>
                   </button>
@@ -246,9 +360,9 @@ export default function Room({ title, note, hint, more, wall, items, next, tools
               );
             })}
           </ul>
-          {size && next && (
-            <Link to={next.to} tabIndex={open ? -1 : undefined} className={`group absolute whitespace-nowrap rounded-media bg-white px-6 py-5 transition-opacity duration-200 ${open ? "pointer-events-none opacity-0" : ""}`} style={{ left: end + size.h * 0.09, top: shelves[0] * size.h + size.h * 0.06 }}>
-              <span className="block text-[15px] text-mute">Next room</span>
+          {placed.length > 0 && (
+            <Link to={next.to} tabIndex={open ? -1 : undefined} className={`group absolute whitespace-nowrap rounded-media bg-white px-6 py-5 transition-opacity duration-200 ${open ? "pointer-events-none opacity-0" : ""}`} style={{ left: end + size.wall * 0.09, top: size.top + (WALLS.sage.shelves[0] + 0.06) * size.wall }}>
+              <span className="block text-[15px] text-mute">{next.note}</span>
               <span className="title-lg mt-0.5 flex items-center gap-3">
                 {next.label}
                 <span className="transition-transform duration-300 ease-out group-hover:translate-x-1.5"><Right /></span>
@@ -259,7 +373,7 @@ export default function Room({ title, note, hint, more, wall, items, next, tools
       </div>
 
       {/* Light spilling in from the right, for as long as there is more that way */}
-      <div className="room-halo" data-on={placed.length > 0 && !open && !ends[1] ? "" : undefined} data-bright={hinting ? "" : undefined} aria-hidden />
+      <div className="room-halo" data-on={placed.length > 0 && !open && !ends[2] ? "" : undefined} data-bright={hinting ? "" : undefined} aria-hidden />
 
       {/* The bar at the top is for the shop. Everything about this room stands on the floor, clear of the shelves. */}
       <div className="room-tools absolute inset-x-0 top-[78px] lg:hidden" data-away={open ? "" : undefined} inert={!!open}>
@@ -273,10 +387,12 @@ export default function Room({ title, note, hint, more, wall, items, next, tools
             {placed.length > 0 && (
               <div className="flex justify-end gap-2 max-lg:hidden">
                 <button type="button" onClick={() => go(-1)} disabled={ends[0]} aria-label="Walk back along the shelf" className="floor-button w-14"><Left /></button>
-                {ends[1] && next ? (
+                {ends[1] && follows ? (
+                  <button type="button" onClick={() => walk(follows.x)} className="floor-button gap-3 px-5">{follows.room.title} <Right /></button>
+                ) : ends[2] ? (
                   <Link to={next.to} className="floor-button gap-3 px-5">{next.label} <Right /></Link>
                 ) : (
-                  <button type="button" onClick={() => go(1)} disabled={ends[1]} className="floor-button gap-3 px-5">{more} <Right /></button>
+                  <button type="button" onClick={() => go(1)} className="floor-button gap-3 px-5">{here.walk} <Right /></button>
                 )}
               </div>
             )}
@@ -284,7 +400,7 @@ export default function Room({ title, note, hint, more, wall, items, next, tools
         </div>
       </div>
 
-      {open && <CloseUp product={open.product} place={[at + 1, placed.length]} one={placed.length < 2} button={button} onStep={step} onClose={leave} />}
+      {open && <CloseUp product={open.product} place={[open.n + 1, open.of]} one={open.of < 2} button={button} onStep={step} onClose={leave} />}
     </section>
   );
 }
