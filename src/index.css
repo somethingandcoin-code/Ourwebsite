@@ -633,6 +633,83 @@ body {
   }
 }
 
+/* Home: the photo strip, and one photo over the page. See components/home/Gallery.jsx */
+.strip {
+  display: flex;
+  gap: clamp(12px, 1.4vw, 20px);
+  /* starts on the page grid, also where the page is wider than its content */
+  padding-inline: max(var(--gutter), calc((100vw - 1680px) / 2 + var(--gutter)));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.strip > li {
+  flex: none;
+}
+.strip-photo {
+  display: block;
+  text-align: left;
+  cursor: inherit;
+}
+.strip-frame {
+  display: block;
+  height: clamp(320px, 56svh, 600px);
+  max-width: 86vw;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #e9ece8;
+}
+.strip-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease-out);
+}
+.strip-photo:focus-visible {
+  outline: none;
+}
+.strip-photo:focus-visible .strip-frame {
+  outline: 2px solid #002a25;
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .strip-photo:hover img {
+    transform: scale(1.03);
+  }
+}
+.closer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0a1412;
+  color: #fff;
+  overflow: hidden;
+}
+.closer[open] {
+  display: grid;
+  place-items: center;
+  animation: fade-in 0.25s ease-out both;
+}
+.closer::backdrop {
+  background: #0a1412;
+}
+.closer-photo {
+  /* as large as fits between the two rows of buttons */
+  width: min(100vw - var(--gutter) * 2, (100dvh - 184px) * var(--ratio));
+  border-radius: 20px;
+  object-fit: cover;
+  animation: closer 0.45s var(--ease-out) both;
+}
+@keyframes closer {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
 /* Room: shelves you walk along, see components/room */
 .room-scroll {
   cursor: grab;

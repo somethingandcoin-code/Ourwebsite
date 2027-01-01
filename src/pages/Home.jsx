@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import LightHero from "../components/ui/LightHero.jsx";
+import Gallery from "../components/home/Gallery.jsx";
+import InPerson from "../components/home/InPerson.jsx";
 import Shelves from "../components/home/Shelves.jsx";
 import PlantOne from "../components/home/PlantOne.jsx";
 import Reveal from "../components/Reveal.jsx";
@@ -27,12 +29,13 @@ const ORDERING = [
   ["Confirm on WhatsApp", "Send us the order there. A person in Bengaluru replies to confirm stock and delivery."],
 ];
 
-/** What we are, what we sell, what we do with it, how it arrives, and how to get one. In that order. */
+/** What we are, what it looks like, what we sell, what we do with it, how it arrives, where to meet us, and how to order. In that order. */
 export default function Home() {
   const catalogue = useCatalogue();
   return (
     <main>
       <LightHero />
+      <Gallery />
       <Shelves catalogue={catalogue} />
       <PlantOne catalogue={catalogue} />
 
@@ -79,7 +82,9 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section bg-white">
+      <InPerson />
+
+      <section className="section">
         <div className="wrap">
           <Reveal><h2 className="title-xl">How to order.</h2></Reveal>
           <ol className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-3 lg:gap-12">
