@@ -7,7 +7,7 @@ const WAYS = [
     title: "Pop-up stalls",
     text: "Plants, pots and miniatures on a table, and us behind it. Pick one up, ask us anything, and take it home.",
     ask: "Invite our stall", message: "Hi Something & Co! I'd like to invite your pop-up stall to an event.",
-    photos: [["stall-sign", "Our stall under a market tent, with trays of labelled succulents"], ["stall-pots", "Stacked pots, labelled succulents and kit packets on the stall table"]],
+    photos: [["stall-sign", "Our stall under a market tent, with trays of labelled succulents"], ["stall-visitor", "A visitor choosing plants at our stall table"]],
   },
   {
     title: "Workshops for kids",
