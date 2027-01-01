@@ -24,7 +24,7 @@ export default function Tray() {
   const total = priced.reduce((sum, p) => sum + p.price, 0);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-3 lg:pb-5">
+    <div className="tray-place pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-3 lg:pb-5">
       <div data-tray className={`tray ${shown ? "pointer-events-auto" : "opacity-0"}`} aria-hidden={!shown} inert={!shown}>
         <ul className="tray-things scrollbar-hide" aria-label="On your tray">
           {items.map((p) => (

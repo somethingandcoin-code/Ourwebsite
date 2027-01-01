@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart, priceLabel, priceText } from "../context/CartContext.jsx";
-import { pathFor } from "../data/products.js";
+import { closeUp, pathFor } from "../data/products.js";
 import { standing } from "../lib/size.js";
 import { Check, Plus } from "./Icons.jsx";
 
 const cutHeight = (product, square) => `${standing(product) * (square ? 1.25 : 1)}%`;
 
-/** `square` suits low, wide pieces such as pots. The cut-out stays the same size on the page. */
-export default function ProductCard({ product, square = false }) {
+/** `near` opens the item on its shelf instead of its own page. `square` suits low, wide pieces such as pots. The cut-out stays the same size on the page. */
+export default function ProductCard({ product, square = false, near = false }) {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
   const asking = product.soldOut || product.price == null; // nothing to add to the bag
+
+  const to = near && product.cut ? closeUp(product) : product.fromStock ? null : pathFor(product);
 
   const add = () => {
     addToCart(product);
@@ -42,10 +44,10 @@ export default function ProductCard({ product, square = false }) {
       <div className="mt-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-medium">
-            {product.fromStock ? (
-              product.name
+            {to ? (
+              <Link to={to} state={near ? { near: true } : undefined} className="after:absolute after:inset-0 after:rounded-media">{product.name}</Link>
             ) : (
-              <Link to={pathFor(product)} className="after:absolute after:inset-0 after:rounded-media">{product.name}</Link>
+              product.name
             )}
           </h3>
           {product.tagline && <p className="mt-0.5 line-clamp-2 text-[15px] text-mute max-sm:hidden">{product.tagline}</p>}

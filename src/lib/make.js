@@ -102,6 +102,9 @@ export function linkFor(items) {
   return `/make${q.size ? `?${q}` : ""}`;
 }
 
+/** True when "Make your own" has a use for this thing. */
+export const canMake = (p) => !p.soldOut && !NOT_FOR_PLANTING.has(slugOf(p)) && linkFor([p]) !== "/make";
+
 const any = (list) => list[Math.floor(Math.random() * list.length)];
 export function idea(stock) {
   const pot = any(stock.pots);

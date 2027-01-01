@@ -16,6 +16,9 @@ function picture(url) {
   return { image: small.has(id) ? `/images/stock/${id}.webp` : url };
 }
 
+/** Billing descriptions sometimes carry notes meant for us, not for customers. */
+const publicText = (text) => (/second listing|duplicate|verify/i.test(text || "") ? "" : text || "");
+
 /** A listing that only exists in the billing app, sold from the bag. */
 const fromStock = (p) => ({
   id: String(p.id),
@@ -23,7 +26,7 @@ const fromStock = (p) => ({
   category: p.category,
   price: priced(p.price),
   mrp: p.mrp,
-  tagline: p.description || "",
+  tagline: publicText(p.description),
   ...picture(p.imagePath),
   colors: [],
   features: [],

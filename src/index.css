@@ -180,14 +180,20 @@ body {
 }
 
 .nav {
-  --glass: rgba(255, 255, 255, 0.55);
+  --glass: rgba(255, 255, 255, 0.78);
   --glass-line: rgba(12, 23, 20, 0.07);
   --glass-shine: rgba(255, 255, 255, 0.8);
+  --on: #002a25;
+  --on-text: #fff;
+  --over: rgba(12, 23, 20, 0.07);
   color: #0c1714;
   transition: color 0.35s ease;
 }
 .nav[data-on="dark"] {
-  --glass: rgba(58, 72, 66, 0.38);
+  --glass: rgba(58, 72, 66, 0.46);
+  --on: #fff;
+  --on-text: #0c1714;
+  --over: rgba(255, 255, 255, 0.14);
   --glass-line: rgba(255, 255, 255, 0.16);
   --glass-shine: rgba(255, 255, 255, 0.2);
   color: #fff;
@@ -198,12 +204,165 @@ body {
 .nav[data-on="dark"] img {
   filter: brightness(1.75); /* lifts the green tile off the dark */
 }
-.nav-sheet {
-  /* the open menu holds more text, so it is less see-through */
-  --glass: rgba(255, 255, 255, 0.82);
+/* One rule for every control: the filled one is where you are */
+.nav-item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  padding-inline: 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s var(--ease-out);
 }
-.nav[data-on="dark"] .nav-sheet {
-  --glass: rgba(16, 24, 21, 0.78);
+.nav-item:active,
+.floor-button:active,
+.near-tool:active {
+  transform: scale(0.97);
+}
+.nav-item.active,
+.nav-item[data-here],
+.nav-tile.active {
+  background: var(--on);
+  color: var(--on-text);
+}
+.nav-item[aria-expanded="true"]:not([data-here]) {
+  background: var(--over);
+}
+.nav-rule {
+  width: 1px;
+  height: 20px;
+  margin-inline: 6px;
+  background: currentColor;
+  opacity: 0.18;
+}
+.nav-bag {
+  background: #fff;
+  color: #0c1714;
+  box-shadow: 0 0 0 1px rgba(12, 23, 20, 0.08);
+}
+.nav-bag b {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  margin-right: -4px;
+  padding-inline: 6px;
+  border-radius: 11px;
+  background: #002a25;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  animation: bag-count 0.32s var(--ease-out);
+}
+@keyframes bag-count {
+  from {
+    transform: scale(0.6);
+  }
+}
+.nav-drop {
+  border-radius: 16px;
+  background: #fff;
+  color: #0c1714;
+  box-shadow: 0 0 0 1px rgba(12, 23, 20, 0.06), 0 24px 60px -24px rgba(12, 23, 20, 0.45);
+  transform-origin: 85% 0;
+  animation: drop 0.2s var(--ease-out) both;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+.nav-row {
+  display: block;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  transition: background-color 0.15s ease;
+}
+.nav-row small {
+  display: block;
+  color: #5f6a66;
+  font-size: 14px;
+  font-weight: 400;
+}
+.nav-row.active {
+  background: #f4f5f3;
+}
+.nav-tile {
+  --on: #002a25;
+  --on-text: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  padding-inline: 16px;
+  border-radius: 12px;
+  background: #f4f5f3;
+  font-size: 17px;
+  font-weight: 540;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav-item:not(.active, [data-here], .nav-bag):hover {
+    background: var(--over);
+  }
+  .nav-bag:hover {
+    background: #e9ece8;
+  }
+  .nav-row:hover {
+    background: #f4f5f3;
+  }
+}
+.bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+}
+.bars i {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleY(0.2);
+  transition: transform 0.3s var(--ease-out);
+}
+.bars[data-on] i {
+  animation: bars 1.5s ease-in-out infinite alternate;
+}
+.bars i:nth-child(2) {
+  animation-delay: -0.9s !important;
+}
+.bars i:nth-child(3) {
+  animation-delay: -0.4s !important;
+}
+.bars i:nth-child(4) {
+  animation-delay: -1.2s !important;
+}
+@keyframes bars {
+  0% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(0.95);
+  }
+  100% {
+    transform: scaleY(0.45);
+  }
+}
+.search-box input:focus-visible {
+  outline: none; /* the open panel and the caret show where you are */
+}
+.search-box {
+  animation: drop 0.22s var(--ease-out) both;
 }
 @media (prefers-reduced-transparency: reduce) {
   .nav {
@@ -472,7 +631,10 @@ body {
   line-height: 1;
   white-space: nowrap;
   box-shadow: 0 1px 2px rgba(28, 18, 8, 0.35);
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+}
+.room-scroll[data-near] .room-ticket {
+  opacity: 0; /* the card says it, and the tray stands here */
 }
 .room-ticket[data-on] {
   background: #002a25;
@@ -503,33 +665,189 @@ body {
 .room-item[data-open] {
   z-index: 3;
 }
-.room-item[data-open] img,
-.room-item:focus-visible img {
+.room-item:not([data-open]):focus-visible img {
   transform: translateY(-6px);
 }
-.room-item:focus-visible .room-name {
+.room-item:not([data-open]):focus-visible .room-name {
   opacity: 1;
   transform: translate(-50%, 0);
 }
 @media (hover: hover) and (pointer: fine) {
+  .room-item {
+    cursor: zoom-in;
+  }
   .room-item:hover {
     z-index: 3;
   }
-  .room-item:hover img {
+  .room-scroll:not([data-near]) .room-item:hover img {
     transform: translateY(-6px);
   }
-  .room-item:not([data-open]):hover .room-name {
+  .room-scroll:not([data-near]) .room-item:hover .room-name {
     opacity: 1;
     transform: translate(-50%, 0);
   }
 }
-.room-card {
-  animation: room-card 0.22s var(--ease-out) both;
+
+/* The camera moves in: the whole wall grows round the thing being looked at */
+.room-plane {
+  transform-origin: 0 0;
+  transition: transform 1s var(--ease-move);
 }
-@keyframes room-card {
+.room-scroll[data-near] {
+  overflow: hidden;
+  cursor: zoom-out;
+}
+.room-scroll[data-near] .room-item[data-open] {
+  cursor: zoom-out;
+  outline: none;
+}
+.room-item > img {
+  transition: transform 0.35s var(--ease-out), opacity 0.6s ease;
+}
+.room-scroll[data-near] .room-item:not([data-open]) > img {
+  opacity: 0.55;
+}
+.room-item .room-sharp {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.room-item .room-sharp[data-ready] {
+  opacity: 1;
+}
+.room-tools {
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.5s var(--ease-move);
+}
+.room-tools button,
+.room-tools a {
+  pointer-events: auto;
+}
+.room-tools[data-away] {
+  opacity: 0;
+}
+.room-tools[data-away] * {
+  pointer-events: none;
+}
+/* Things that belong to the room: white blocks standing on its floor */
+.floor-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  border-radius: 14px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 540;
+  white-space: nowrap;
+  box-shadow: 0 14px 34px -18px rgba(12, 23, 20, 0.5);
+  transition: background-color 0.18s ease, color 0.18s ease, opacity 0.25s ease, transform 0.16s var(--ease-out);
+}
+.floor-button[data-narrowed] {
+  background: #002a25;
+  color: #fff;
+}
+.floor-button:disabled {
+  opacity: 0;
+}
+.room-hint {
+  justify-self: center;
+  color: #0c1714;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72); /* not a button, so no solid white and no shadow */
+}
+@media (max-width: 1023px) {
+  .room-tools .floor-button {
+    height: 48px;
+  }
+  .room-tools .floor-button.w-14,
+  .room-tools .floor-button[title] {
+    width: 48px;
+  }
+  .room-hint {
+    margin-bottom: 14px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .floor-button:not([data-narrowed]):hover {
+    background: #e9ece8;
+  }
+  .near-tool:hover {
+    background: #f4f5f3;
+  }
+}
+.near-card {
+  position: absolute;
+  z-index: 45;
+  right: max(calc(var(--gutter) - 12px), calc((100% - 1680px) / 2 + var(--gutter) - 12px));
+  top: 92px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  width: min(36%, 440px);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 24px 80px -24px rgba(12, 23, 20, 0.45);
+  animation: near-card 0.6s var(--ease-move) 0.18s both;
+}
+.near-card[data-short] {
+  bottom: auto;
+  max-height: calc(100% - 112px);
+}
+@keyframes near-card {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: translateX(28px);
+  }
+}
+.near-tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color 0.18s ease, transform 0.16s var(--ease-out);
+}
+.near-text {
+  animation: fade-in 0.35s ease-out both;
+}
+.tray-place {
+  transition: padding-right 0.6s var(--ease-move), opacity 0.25s ease;
+}
+@media (min-width: 900px) {
+  /* beside the card, under the plant */
+  html[data-near] .tray-place {
+    padding-right: calc(min(36vw, 440px) + var(--gutter) + 12px);
+  }
+}
+@media (max-width: 899px) {
+  .near-card {
+    inset: auto 12px 12px;
+    top: 44%;
+    width: auto;
+    animation-name: near-sheet;
+  }
+  .near-card[data-short] {
+    top: auto;
+    bottom: 12px;
+    max-height: 56%;
+  }
+  html[data-near] .tray-place {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes near-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
   }
 }
 
@@ -602,6 +920,16 @@ body {
   }
   .tray-thing button:hover img {
     opacity: 0.25;
+  }
+}
+@media (min-width: 1024px) {
+  .tray {
+    max-width: calc(100vw - 2 * var(--gutter) - 500px); /* leaves room for what stands beside it */
+  }
+}
+@media (min-width: 1280px) {
+  .tray {
+    max-width: calc(100vw - 2 * var(--gutter) - 640px);
   }
 }
 @media (max-width: 767px) {

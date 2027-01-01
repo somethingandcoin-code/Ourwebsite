@@ -409,3 +409,7 @@ export const pathFor = (item) => {
   if (item.fromStock) return "/shop";
   return item.category === "plants" ? `/product/${item.id}` : `/sets/${item.id}`;
 };
+
+/** The room an item stands in, opened with the camera on it. Only for things with a cut-out. */
+export const closeUp = (item) =>
+  `/shop${item.category === "plants" ? "" : item.category === "pots" ? "/pots" : "/miniatures"}?item=${encodeURIComponent(item.id)}`;

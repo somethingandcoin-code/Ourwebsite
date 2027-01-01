@@ -1,14 +1,17 @@
 import { Link } from "react-router-dom";
+import { airLine, factsFor, petsLine } from "../data/plantFacts.js";
 
 /** What sits under a product's close-up. */
 export default function Details({ product }) {
+  const plant = factsFor(product);
+  const features = [...product.features, ...(plant ? [{ title: "Around pets", desc: petsLine(plant) }, { title: "The air", desc: airLine(plant) }] : [])];
   return (
     <section className="section max-lg:pt-14">
       <div className="wrap grid gap-14 lg:grid-cols-[1fr_1fr] lg:gap-20">
         <div>
           <h2 className="title-lg max-w-[14ch]">What to know</h2>
           <dl className="mt-10">
-            {product.features.map((f) => (
+            {features.map((f) => (
               <div key={f.title} className="grid gap-1 border-t border-line py-5 sm:grid-cols-[1fr_1.4fr] sm:gap-6">
                 <dt className="font-medium">{f.title}</dt>
                 <dd className="text-mute">{f.desc}</dd>

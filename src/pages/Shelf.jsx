@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useCatalogue } from "../lib/useCatalogue.js";
 import { useTray } from "../context/TrayContext.jsx";
+import { factsFor } from "../data/plantFacts.js";
 import { whatsapp } from "../lib/links.js";
 import Room from "../components/room/Room.jsx";
+import FilterMenu from "../components/room/FilterMenu.jsx";
 import StockRow from "../components/StockRow.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import Footer from "../components/Footer.jsx";
-import { Down, Search } from "../components/Icons.jsx";
+import { Down, Search, Shelves, Tiles } from "../components/Icons.jsx";
 
 // Things without a price always sort last.
 const byPrice = (dir) => (a, b) => (a.price == null) - (b.price == null) || dir * ((a.price ?? 0) - (b.price ?? 0));
@@ -18,9 +20,19 @@ const SORTS = {
   name: ["Name", (a, b) => a.name.localeCompare(b.name)],
 };
 
+const costs = (from, to) => (p) => p.price != null && p.price >= from && p.price < to;
+
+/** Ways to narrow a room down. `for` in the address picks one, so search and links can point at it. */
 const ROOMS = {
   plants: {
-    title: "Succulents", wall: "glass", one: "plant", many: "plants",
+    title: "Succulents", wall: "glass", one: "plant", many: "plants", walk: "More plants",
+    filters: [
+      ["rosette", "Rosettes", (p) => factsFor(p).kind === "rosette"],
+      ["cactus", "Cacti", (p) => factsFor(p).kind === "cactus"],
+      ["soft", "Softer light", (p) => factsFor(p).kind === "soft"],
+      ["pets", "Non-toxic to pets", (p) => factsFor(p).pets === "ok"],
+      ["low", "Under ₹200", costs(0, 200)],
+    ],
     list: (c) => [...c.plants, ...c.extraPlants],
     next: { to: "/shop/pots", label: "Pots" },
     more: ["More from the nursery", "In stock now, straight from the potting table."],
@@ -33,14 +45,16 @@ const ROOMS = {
     ),
   },
   pots: {
-    title: "Pots", wall: "clay", one: "pot", many: "pots", square: true,
+    title: "Pots", wall: "clay", one: "pot", many: "pots", square: true, walk: "More pots",
+    filters: [["low", "Under ₹200", costs(0, 200)], ["mid", "₹200 to ₹299", costs(200, 300)], ["high", "₹300 and up", costs(300, Infinity)]],
     list: (c) => c.extraOther.filter((p) => p.category === "pots"),
     next: { to: "/shop/miniatures", label: "Miniatures" },
     more: ["More pots", "In stock now."],
     intro: <>Can't find your shape? <Link to="/pots" className="link text-ink">We can 3D print one</Link>.</>,
   },
   miniatures: {
-    title: "Miniatures", wall: "sage", one: "piece", many: "pieces", square: true,
+    title: "Miniatures", wall: "sage", one: "piece", many: "pieces", square: true, walk: "More miniatures",
+    filters: [["low", "Under ₹100", costs(0, 100)], ["high", "₹100 and up", costs(100, Infinity)]],
     list: (c) => c.extraOther.filter((p) => p.category !== "pots").sort((a, b) => (b.category === "miniatures") - (a.category === "miniatures")),
     next: { to: "/make", label: "Make your own" },
     more: ["More miniatures", "In stock now."],
@@ -55,42 +69,76 @@ export default function Shelf({ kind }) {
   const catalogue = useCatalogue();
   const { loading, error } = catalogue;
   const { items: onTray } = useTray();
-  const [view, setView] = useState(() => { try { return localStorage.getItem(VIEW) || "room"; } catch { return "room"; } });
-  useEffect(() => { try { localStorage.setItem(VIEW, view); } catch { /* fine without */ } }, [view]);
+  const go = useNavigate();
+  const { state } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const item = params.get("item"), q = params.get("q"), want = params.get("for");
+  const [chosen, setChosen] = useState(() => { try { return localStorage.getItem(VIEW) || "room"; } catch { return "room"; } });
+  useEffect(() => { try { localStorage.setItem(VIEW, chosen); } catch { /* fine without */ } }, [chosen]);
+  const view = item ? "room" : q != null ? "grid" : chosen;
 
-  const list = useMemo(() => room.list(catalogue), [room, catalogue]);
+  const all = useMemo(() => room.list(catalogue), [room, catalogue]);
+  const filter = room.filters.find(([id]) => id === want);
+  const list = useMemo(() => {
+    const some = filter ? all.filter(filter[2]) : all;
+    return item && !some.some((p) => p.id === item) ? all : some; // a link to one thing always finds it
+  }, [all, filter, item]);
   const standing = useMemo(() => list.filter((p) => p.cut), [list]);
   const rest = list.length - standing.length;
-  const waiting = !list.length && (loading || error);
+  const waiting = !all.length && (loading || error);
 
-  const controls = (
-    <div className="panel flex p-1" role="group" aria-label="View">
-      {[["room", "Room"], ["grid", "Grid"]].map(([id, label]) => (
-        <button key={id} type="button" aria-pressed={view === id} onClick={() => { setView(id); window.scrollTo({ top: 0, behavior: "instant" }); }}
-          className={`h-11 rounded-lg px-4 text-[15px] transition-colors ${view === id ? "bg-stage text-ink" : "text-mute hover:text-ink"}`}>
-          {label}
-        </button>
-      ))}
-    </div>
+  const change = useCallback((next, options) => setParams((now) => {
+    const then = new URLSearchParams(now);
+    for (const [k, v] of Object.entries(next)) v == null ? then.delete(k) : then.set(k, v);
+    return then;
+  }, options), [setParams]);
+  const open = useCallback((p) => change({ item: p.id }, { state: { near: true } }), [change]);
+  const move = useCallback((p) => change({ item: p.id }, { replace: true, state }), [change, state]);
+  // Stepping back is the browser's Back when we opened it from here
+  const close = useCallback(() => (state?.near ? go(-1) : change({ item: null }, { replace: true })), [state, go, change]);
+
+  // A link to something that has since sold out
+  useEffect(() => {
+    if (item && !loading && all.length && !standing.some((p) => p.id === item)) change({ item: null }, { replace: true });
+  }, [item, loading, all, standing, change]);
+
+  const look = (id) => {
+    setChosen(id);
+    change({ q: null, item: null }, { replace: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  };
+  const narrow = (id) => change({ for: id || null, q: null }, { replace: true });
+
+  const counted = view === "room" ? all.filter((p) => p.cut) : all;
+  const options = [
+    { id: null, label: `All ${room.many}`, count: counted.length },
+    ...room.filters.map(([id, label, test]) => ({ id, label, count: counted.filter(test).length })),
+  ];
+  const narrowing = (up) => <FilterMenu up={up} options={options} value={filter?.[0] ?? null} onChange={narrow} />;
+  const switchView = (
+    <button type="button" onClick={() => look(view === "room" ? "grid" : "room")} className="floor-button gap-2.5 px-5 max-xl:w-14 max-xl:px-0" title={view === "room" ? "See everything in a grid" : "Walk along the shelves"}>
+      {view === "room" ? <Tiles /> : <Shelves />} <span className="max-xl:sr-only">{view === "room" ? "Grid view" : "Room view"}</span>
+    </button>
   );
 
   return (
     <main>
       {view === "room" && !(error && waiting) ? (
         <>
-          <Room key={kind} title={room.title} wall={room.wall} items={standing} next={standing.length ? room.next : null} controls={controls}
-            note={standing.length ? "Your tray is empty. Pick something up." : "Fetching what's in stock"} />
+          <Room key={`${kind} ${filter?.[0]}`} title={room.title} wall={room.wall} items={standing} next={standing.length && !filter ? room.next : null} tools={<>{narrowing(false)}{switchView}</>} floor={<>{narrowing(true)}{switchView}</>} more={room.walk}
+            openId={item} onOpen={open} onMove={move} onClose={close}
+            note={standing.length ? <>Drag to walk along.&nbsp;<span className="text-mute">Tap {room.one === "piece" ? "one" : `a ${room.one}`} to get closer.</span></> : loading ? "Fetching what's in stock" : "Nothing here fits that today"} />
           {rest > 0 && (
             <div className="wrap section">
               <p className="lede max-w-[44ch]">
                 {rest} more {rest === 1 ? room.one : room.many} in stock without a studio photo yet.{" "}
-                <button type="button" onClick={() => { setView("grid"); window.scrollTo({ top: 0, behavior: "instant" }); }} className="link text-ink">See them all in the grid</button>
+                <button type="button" onClick={() => look("grid")} className="link text-ink">See them all in the grid</button>
               </p>
             </div>
           )}
         </>
       ) : (
-        <Grid key={kind} room={room} list={list} controls={controls} loading={loading} error={error} />
+        <Grid key={`${kind} ${q}`} room={room} list={list} start={q || ""} tools={<>{narrowing(false)}{switchView}</>} loading={loading} error={error} />
       )}
       <Footer />
       {onTray.length > 0 && <div className="h-[132px] bg-forest md:h-24" />}
@@ -98,8 +146,8 @@ export default function Shelf({ kind }) {
   );
 }
 
-function Grid({ room, list, controls, loading, error }) {
-  const [query, setQuery] = useState("");
+function Grid({ room, list, start, tools, loading, error }) {
+  const [query, setQuery] = useState(start);
   const [sort, setSort] = useState("featured");
 
   const [studio, photos, rows] = useMemo(() => {
@@ -118,30 +166,26 @@ function Grid({ room, list, controls, loading, error }) {
           <p className="lede max-w-[40ch] lg:justify-self-end">{room.intro}</p>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 lg:mt-20 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-4 max-lg:justify-between max-lg:pb-1">
-            <div className="-ml-3 max-lg:order-2 max-lg:-mr-3 max-lg:ml-0">{controls}</div>
-            <p className="text-mute">{count} {count === 1 ? room.one : room.many}</p>
-          </div>
-          <div className="-mx-3 flex gap-2 lg:mr-0">
-            <label className="panel flex h-[52px] flex-1 items-center gap-2.5 px-3 text-mute lg:w-56 lg:flex-none">
-              <Search />
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label={`Search ${room.many}`}
-                className="w-full min-w-0 bg-transparent text-base text-ink outline-none placeholder:text-mute" />
-            </label>
-            <div className="panel relative">
-              <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label={`Sort ${room.many}`}
-                className="h-[52px] w-full cursor-pointer appearance-none rounded-panel bg-transparent pl-4 pr-10 text-base text-ink lg:text-[15px]">
-                {Object.entries(SORTS).map(([id, [label]]) => <option key={id} value={id}>{label}</option>)}
-              </select>
-              <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-mute"><Down /></span>
-            </div>
+        <div className="-mx-3 mt-12 flex flex-wrap items-center gap-2 lg:mt-16">
+          <div className="flex gap-2 max-lg:w-full max-lg:justify-between">{tools}</div>
+          <label className="panel flex h-14 flex-1 items-center gap-2.5 px-4 text-mute lg:ml-auto lg:max-w-[260px]">
+            <Search />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${room.many}`} aria-label={`Search ${room.many}`}
+              className="w-full min-w-0 bg-transparent text-base text-ink outline-none placeholder:text-mute" />
+          </label>
+          <div className="panel relative">
+            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label={`Sort ${room.many}`}
+              className="h-14 cursor-pointer appearance-none rounded-panel bg-transparent pl-4 pr-10 text-base text-ink lg:text-[15px]">
+              {Object.entries(SORTS).map(([id, [label]]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-mute"><Down /></span>
           </div>
         </div>
+        <p className="sr-only" role="status">{count} {count === 1 ? room.one : room.many}</p>
 
         {studio.length > 0 && (
           <div className={`mt-8 grid grid-cols-2 gap-x-3 gap-y-9 lg:gap-x-5 lg:gap-y-14 ${columns}`}>
-            {studio.map((p) => <ProductCard key={p.id} product={p} square={room.square} />)}
+            {studio.map((p) => <ProductCard key={p.id} product={p} square={room.square} near />)}
           </div>
         )}
         {photos.length > 0 && (
@@ -149,7 +193,7 @@ function Grid({ room, list, controls, loading, error }) {
             <h2 className="title-lg">{room.more[0]}</h2>
             <p className="mt-3 max-w-[44ch] text-mute">{room.more[1]}</p>
             <div className="mt-10 grid grid-cols-2 gap-x-3 gap-y-9 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-12">
-              {photos.map((p) => <ProductCard key={p.id} product={p} square={room.square} />)}
+              {photos.map((p) => <ProductCard key={p.id} product={p} square={room.square} near />)}
             </div>
           </section>
         )}

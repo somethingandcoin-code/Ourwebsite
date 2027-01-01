@@ -141,7 +141,7 @@ export default function Make() {
                   {picture?.url && (
                     <div className="panel absolute bottom-3 left-3 flex p-1" role="group" aria-label="Show">
                       {[["layout", "Layout"], ["picture", "Picture"]].map(([id, label]) => (
-                        <button key={id} type="button" aria-pressed={showing === id} onClick={() => setShowing(id)} className={`h-11 rounded-lg px-4 text-[15px] ${showing === id ? "bg-stage" : "text-mute"}`}>{label}</button>
+                        <button key={id} type="button" aria-pressed={showing === id} onClick={() => setShowing(id)} className={`h-11 rounded-lg px-4 text-[15px] ${showing === id ? "bg-forest text-white" : "hover:bg-stage"}`}>{label}</button>
                       ))}
                     </div>
                   )}
@@ -151,7 +151,7 @@ export default function Make() {
                   <div className="flex overflow-x-auto scrollbar-hide" role="tablist" aria-label="Pieces">
                     {TABS.map(([id, label]) => (
                       <button key={id} type="button" role="tab" aria-selected={tab === id} aria-controls="pieces" onClick={() => setTab(id)}
-                        className={`h-11 shrink-0 rounded-[14px] px-4 text-[15px] transition-colors max-sm:flex-1 max-sm:px-2 ${tab === id ? "bg-stage text-ink" : "text-mute hover:text-ink"}`}>
+                        className={`h-11 shrink-0 rounded-[14px] px-4 text-[15px] transition-colors max-sm:flex-1 max-sm:px-2 ${tab === id ? "bg-forest text-white" : "hover:bg-stage"}`}>
                         {label}
                       </button>
                     ))}
