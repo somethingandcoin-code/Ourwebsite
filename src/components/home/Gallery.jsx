@@ -92,7 +92,18 @@ export default function Gallery() {
       <div className="wrap">
         <Reveal className="grid gap-5 lg:grid-cols-2 lg:items-end">
           <h2 className="title-xl max-w-[12ch]">Little gardens we've made.</h2>
-          <p className="lede max-w-[42ch] lg:justify-self-end">Bowls, cups, trays and boxes, planted with our succulents and miniatures. Choose one for a closer look.</p>
+          <div className="lg:justify-self-end">
+            <p className="lede max-w-[42ch]">Bowls, cups, trays and boxes, planted with our succulents and miniatures. Choose one for a closer look.</p>
+            <div className="mt-6 flex items-center gap-2">
+              <Link to="/make" className="btn btn-primary">Make one of your own</Link>
+              {mouse && (
+                <button type="button" onClick={() => setStopped((v) => !v)} aria-label={stopped ? "Let the photos move" : "Pause the moving photos"}
+                  className="grid h-12 w-12 place-items-center rounded-panel bg-stage text-mute transition-colors hover:text-ink">
+                  {stopped ? <Play /> : <Pause />}
+                </button>
+              )}
+            </div>
+          </div>
         </Reveal>
       </div>
       <ul ref={strip} className={`strip mt-12 scrollbar-hide lg:mt-16 ${mouse ? "cursor-grab active:cursor-grabbing" : ""}`}>
@@ -107,15 +118,6 @@ export default function Gallery() {
           </li>
         )))}
       </ul>
-      <div className="wrap mt-8 flex items-center justify-between gap-4">
-        <Link to="/make" className="btn btn-primary">Make one of your own</Link>
-        {mouse && (
-          <button type="button" onClick={() => setStopped((v) => !v)} aria-label={stopped ? "Let the photos move" : "Pause the moving photos"}
-            className="grid h-12 w-12 place-items-center rounded-panel bg-stage text-mute transition-colors hover:text-ink">
-            {stopped ? <Play /> : <Pause />}
-          </button>
-        )}
-      </div>
       {open !== null && <Closer at={open} go={setOpen} onClose={close} />}
     </section>
   );
