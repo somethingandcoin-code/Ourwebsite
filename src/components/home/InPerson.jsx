@@ -13,7 +13,7 @@ const WAYS = [
     title: "Workshops for kids",
     text: "Children choose the pieces, get their hands in the soil and plant a little garden of their own.",
     ask: "Plan a workshop", message: "Hi Something & Co! I'd like to plan a planting workshop for kids.",
-    photos: [["workshop-table", "A miniature garden being planted at a table"], ["workshop-pieces", "A box of tiny boats, animals and mushrooms to choose from"]],
+    photos: [["workshop-planting", "Someone making a miniature garden at our workshop table"], ["workshop-pieces", "A box of tiny boats, animals and mushrooms to choose from"]],
   },
 ];
 
