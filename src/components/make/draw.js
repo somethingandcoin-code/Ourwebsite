@@ -1,6 +1,6 @@
 import { LIFT, LIP, OPENING } from "../../data/arrange.js";
-import { miniSize, plantSize, potWidth, sandColour } from "../../lib/make.js";
-import { slugOf, standing } from "../../lib/size.js";
+import { miniSize, plantSize, potHeight, potWidth, sandColour } from "../../lib/make.js";
+import { slugOf } from "../../lib/size.js";
 
 export const W = 1800;
 export const H = 1200;
@@ -58,7 +58,7 @@ export async function draw(canvas, layout, current) {
   if (!pot) return true;
 
   const slug = slugOf(pot);
-  const tall = standing(pot);
+  const tall = potHeight(pot);
   const wide = potWidth(pot);
   const top = Math.max(0, ...things.map((t) => t.height * t.base));
   const u = Math.min(W * 0.0064, (TABLE - H * 0.07) / (tall + top), (W * 0.6) / wide);

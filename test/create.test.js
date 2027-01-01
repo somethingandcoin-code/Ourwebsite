@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { GET, POST } from "../api/create.js";
-import { freeSpot, read, room, write } from "../src/lib/make.js";
+import { freeSpot, miniSize, plantSize, potHeight, potWidth, read, room, tooWide, write } from "../src/lib/make.js";
 
 const jpeg = "/9j/" + "A".repeat(400);
 const post = (body, who = "1.1.1.1") =>
@@ -53,4 +53,19 @@ test("a layout survives the address bar, and the tray's ids get places", () => {
   assert.notEqual(fromTray.plants[0].x, fromTray.plants[1].x);
   assert.equal(room({ ...thing("z", "elephant-white", "pots"), size: 9.6, ratio: 1.37 }), 1);
   assert.notDeepEqual(freeSpot([{ x: -0.62, y: 0.12 }]), { x: -0.62, y: 0.12 });
+});
+
+test("measured pots and miniatures are drawn to one scale with the 2 inch plants", () => {
+  const pot = (more) => ({ id: "p", category: "pots", size: 12, ratio: 1.25, cut: "/images/studio/round-planter.webp", ...more });
+  const mini = (more) => ({ id: "m", category: "miniatures", size: 12, ratio: 2, cut: "/images/studio/owl.webp", ...more });
+  const jade = { id: "j", category: "plants", size: 12, ratio: 1, cut: "/images/plants/peperomia-green-bean.webp" };
+  const five = pot({ widthIn: 5, heightIn: 4 });
+  const inch = potWidth(five) / 5;
+  assert.equal(potHeight(five) / inch, 4);
+  assert.equal(miniSize(five, mini({ widthIn: 1, heightIn: 0.5 })).width / inch, 1);
+  assert.ok(Math.abs(plantSize(five, jade).width / inch - 2 * 1.129) < 1e-9); // leaves spread a little past a 2 inch pot
+  assert.equal(potWidth(pot({ heightIn: 4 })), potWidth(five)); // only the height was measured
+  assert.ok(potWidth(pot()) > 0); // nobody has measured it yet
+  assert.equal(tooWide(five, mini({ widthIn: 6 })), true);
+  assert.equal(tooWide(five, mini()), false);
 });

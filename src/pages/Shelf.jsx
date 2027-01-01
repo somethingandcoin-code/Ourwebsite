@@ -62,7 +62,13 @@ const ROOMS = {
   },
 };
 
-const VIEW = "sco_view";
+const VIEW = "sco_view_pick"; // kept only once someone has chosen
+/** The grid on a phone, where little of a room fits. The room everywhere else. */
+const firstView = () => {
+  let pick = null;
+  try { pick = localStorage.getItem(VIEW); } catch { /* fine without */ }
+  return pick || (matchMedia("(max-width: 767px)").matches ? "grid" : "room");
+};
 
 export default function Shelf({ kind }) {
   const room = ROOMS[kind];
@@ -73,8 +79,7 @@ export default function Shelf({ kind }) {
   const { state } = useLocation();
   const [params, setParams] = useSearchParams();
   const item = params.get("item"), q = params.get("q"), want = params.get("for");
-  const [chosen, setChosen] = useState(() => { try { return localStorage.getItem(VIEW) || "room"; } catch { return "room"; } });
-  useEffect(() => { try { localStorage.setItem(VIEW, chosen); } catch { /* fine without */ } }, [chosen]);
+  const [chosen, setChosen] = useState(firstView);
   const view = item ? "room" : q != null ? "grid" : chosen;
 
   const all = useMemo(() => room.list(catalogue), [room, catalogue]);
@@ -104,6 +109,7 @@ export default function Shelf({ kind }) {
 
   const look = (id) => {
     setChosen(id);
+    try { localStorage.setItem(VIEW, id); } catch { /* fine without */ }
     change({ q: null, item: null }, { replace: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   };
@@ -127,7 +133,8 @@ export default function Shelf({ kind }) {
         <>
           <Room key={`${kind} ${filter?.[0]}`} title={room.title} wall={room.wall} items={standing} next={standing.length && !filter ? room.next : null} tools={<>{narrowing(false)}{switchView}</>} floor={<>{narrowing(true)}{switchView}</>} more={room.walk}
             openId={item} onOpen={open} onMove={move} onClose={close}
-            note={standing.length ? <>Drag to walk along.&nbsp;<span className="text-mute">Tap {room.one === "piece" ? "one" : `a ${room.one}`} to get closer.</span></> : loading ? "Fetching what's in stock" : "Nothing here fits that today"} />
+            hint={<>Drag to walk along.&nbsp;<span className="text-mute">Tap {room.one === "piece" ? "one" : `a ${room.one}`} to get closer.</span></>}
+            note={standing.length ? null : loading ? "Fetching what's in stock" : "Nothing here fits that today"} />
           {rest > 0 && (
             <div className="wrap section">
               <p className="lede max-w-[44ch]">
@@ -168,7 +175,7 @@ function Grid({ room, list, start, tools, loading, error }) {
 
         <div className="-mx-3 mt-12 flex flex-wrap items-center gap-2 lg:mt-16">
           <div className="flex gap-2 max-lg:w-full max-lg:justify-between">{tools}</div>
-          <label className="panel flex h-14 flex-1 items-center gap-2.5 px-4 text-mute lg:ml-auto lg:max-w-[260px]">
+          <label className="panel flex h-14 flex-1 items-center gap-2 px-3.5 text-mute lg:ml-auto lg:max-w-[260px]">
             <Search />
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${room.many}`} aria-label={`Search ${room.many}`}
               className="w-full min-w-0 bg-transparent text-base text-ink outline-none placeholder:text-mute" />

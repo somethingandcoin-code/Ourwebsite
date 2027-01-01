@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase.js";
 
-const COLUMNS = "id, name, description, barcode, price, mrp, discountPercent, category, quantity, imagePath, tags";
 const FRESH = 60_000;
 let last = null; // { at, promise }: several parts of one page need the list, so it is fetched once
 
 function load() {
   if (last && Date.now() - last.at < FRESH) return last.promise;
-  const promise = supabase.from("Product").select(COLUMNS).order("name").then(({ data, error }) => {
+  const promise = supabase.from("Product").select("*").order("name").then(({ data, error }) => {
     if (error) {
       last = null;
       throw new Error(error.message);

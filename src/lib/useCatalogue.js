@@ -19,6 +19,9 @@ function picture(url) {
 /** Billing descriptions sometimes carry notes meant for us, not for customers. */
 const publicText = (text) => (/second listing|duplicate|verify/i.test(text || "") ? "" : text || "");
 
+/** Inches, as measured in the billing app. Missing until someone has measured it. */
+const measured = ({ widthIn, heightIn }) => ({ widthIn: widthIn > 0 ? widthIn : null, heightIn: heightIn > 0 ? heightIn : null });
+
 /** A listing that only exists in the billing app, sold from the bag. */
 const fromStock = (p) => ({
   id: String(p.id),
@@ -28,6 +31,7 @@ const fromStock = (p) => ({
   mrp: p.mrp,
   tagline: publicText(p.description),
   ...picture(p.imagePath),
+  ...measured(p),
   colors: [],
   features: [],
   gallery: [],
@@ -57,7 +61,7 @@ export function useCatalogue() {
     const all = byName(products);
     const withStock = (item) => {
       const match = live.get(stockKey(item)) || all.get(stockKey(item));
-      return match ? { ...item, price: livePrice(item, match), mrp: match.mrp, soldOut: match.quantity <= 0 } : item;
+      return match ? { ...item, price: livePrice(item, match), mrp: match.mrp, soldOut: match.quantity <= 0, ...measured(match) } : item;
     };
     const extra = stock.filter((p) => !known.has(nameKey(p.name))).map(fromStock);
     const green = extra.filter((p) => p.category === "plants");

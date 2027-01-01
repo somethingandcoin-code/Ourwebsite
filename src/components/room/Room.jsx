@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { priceLabel, priceText } from "../../context/CartContext.jsx";
 import { useTray } from "../../context/TrayContext.jsx";
 import { smallCut, standing } from "../../lib/size.js";
+import { knowsHow, useWalkHint } from "../../lib/useWalkHint.js";
 import { Check, Left, Right } from "../Icons.jsx";
 import CloseUp from "./CloseUp.jsx";
 
@@ -129,7 +130,7 @@ function shot({ row, x, w, h }, { w: W, h: H }, shelf, scrolled) {
 /**
  * `openId` is the thing the camera is on. The page keeps it in the address, so Back steps away from it.
  */
-export default function Room({ title, note, more, wall, items, next, tools, floor, openId, onOpen, onMove, onClose }) {
+export default function Room({ title, note, hint, more, wall, items, next, tools, floor, openId, onOpen, onMove, onClose }) {
   const { ratio, shelves } = WALLS[wall];
   const section = useRef(null);
   const scroller = useRef(null);
@@ -160,6 +161,7 @@ export default function Room({ title, note, more, wall, items, next, tools, floo
 
   const readEnds = useCallback(() => {
     const el = scroller.current;
+    if ("peek" in el.dataset) return; // sliding by itself for a moment
     const now = [el.scrollLeft < 8, el.scrollLeft + el.clientWidth > end + 24]; // the last thing is in view
     setEnds((was) => (was[0] === now[0] && was[1] === now[1] ? was : now));
   }, [end]);
@@ -194,7 +196,8 @@ export default function Room({ title, note, more, wall, items, next, tools, floo
     }
   }, [openId, open, size, shelves, width]);
 
-  const go = (d) => scroller.current.scrollBy({ left: d * size.w * 0.7, behavior: calm() ? "auto" : "smooth" });
+  const hinting = useWalkHint(scroller, placed.length > 0 && end > size.w);
+  const go = (d) => { knowsHow(); scroller.current.scrollBy({ left: d * size.w * 0.7, behavior: calm() ? "auto" : "smooth" }); };
   const step = useCallback((d) => onMove(placed[(at + d + placed.length) % placed.length].product), [at, placed, onMove]);
   const button = useCallback((id) => scroller.current?.querySelector(`[data-id="${CSS.escape(id)}"]`), []);
   const leave = useCallback(() => {
@@ -255,6 +258,9 @@ export default function Room({ title, note, more, wall, items, next, tools, floo
         </div>
       </div>
 
+      {/* Light spilling in from the right, for as long as there is more that way */}
+      <div className="room-halo" data-on={placed.length > 0 && !open && !ends[1] ? "" : undefined} data-bright={hinting ? "" : undefined} aria-hidden />
+
       {/* The bar at the top is for the shop. Everything about this room stands on the floor, clear of the shelves. */}
       <div className="room-tools absolute inset-x-0 top-[78px] lg:hidden" data-away={open ? "" : undefined} inert={!!open}>
         <div className="wrap"><div className="-mx-3 flex items-start justify-between gap-2">{tools}</div></div>
@@ -263,7 +269,7 @@ export default function Room({ title, note, more, wall, items, next, tools, floo
         <div className="wrap">
           <div className="-mx-3 grid items-center gap-3 lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex gap-2 max-lg:hidden">{floor}</div>
-            {tray.length ? <span className="max-lg:hidden" /> : <p className="room-hint">{note}</p>}
+            <p className="room-hint" data-shown={note || (hinting && !open) ? "" : undefined} data-raised={tray.length ? "" : undefined}>{note || hint}</p>
             {placed.length > 0 && (
               <div className="flex justify-end gap-2 max-lg:hidden">
                 <button type="button" onClick={() => go(-1)} disabled={ends[0]} aria-label="Walk back along the shelf" className="floor-button w-14"><Left /></button>
