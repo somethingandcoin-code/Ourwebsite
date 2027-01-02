@@ -7,28 +7,29 @@ export const GIFT_PARTS = [
   ["Your message", "In your own words, with every pot or set.", "message"],
 ];
 
-/** One offering with three things we can add to it, so it gets one large photo and a list. */
+/** What we can add to a gift, side by side. How long it takes comes straight after the heading, since it decides whether we can help. */
 export default function ReturnGifts() {
   return (
     <section data-nav="dark" className="section bg-forest text-white">
-      <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-20">
-        <img src="/images/gifts/pot.webp" alt="A succulent in a white pot with a sticker on the front" loading="lazy" className="aspect-[4/3] w-full rounded-media object-cover object-[50%_60%] lg:aspect-[5/6]" />
-        <Reveal>
-          <h2 className="title-xl">Return gifts for your guests.</h2>
-          <p className="lede mt-6 max-w-[44ch] !text-white/75">Tell us about the day and how many people are coming. We put together a pot or a set for each of them, and make it yours.</p>
-          <ul className="mt-8">
-            {GIFT_PARTS.map(([title, text, file]) => (
-              <li key={title} className="flex items-center gap-4 border-t border-white/15 py-3.5">
-                <img src={`/images/gifts/${file}.webp`} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-panel object-cover" />
-                <div><h3 className="font-medium">{title}</h3><p className="text-white/70">{text}</p></div>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Link to="/return-gifts" className="btn btn-light">Plan return gifts</Link>
-            <p className="text-white/75">We need 2 weeks' notice.</p>
+      <div className="wrap">
+        <Reveal className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <h2 className="title-xl max-w-[14ch]">Return gifts for your guests.</h2>
+            <p className="lede mt-6 !text-white/75">We need 2 weeks' notice.</p>
           </div>
+          <Link to="/return-gifts" className="btn btn-light self-start lg:self-auto">Plan return gifts</Link>
         </Reveal>
+        <ul className="mt-12 grid gap-x-5 gap-y-5 md:grid-cols-3 lg:mt-16">
+          {GIFT_PARTS.map(([title, text, file]) => (
+            <li key={title} className="grid grid-cols-[2fr_3fr] items-center gap-x-5 md:block">
+              <img src={`/images/gifts/${file}.webp`} alt="" loading="lazy" className="aspect-square w-full rounded-media object-cover md:aspect-[4/3]" />
+              <div className="md:mt-5">
+                <h3 className="title-md">{title}</h3>
+                <p className="mt-2 max-w-[38ch] text-pretty text-white/70">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
