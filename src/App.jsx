@@ -15,6 +15,9 @@ import Shelf from "./pages/Shelf.jsx";
 import Make from "./pages/Make.jsx";
 import Tray from "./components/room/Tray.jsx";
 import { TrayProvider } from "./context/TrayContext.jsx";
+import CheckoutPage from "./pages/CheckoutPage.jsx";
+import OrderPage from "./pages/OrderPage.jsx";
+import ReturnGiftsPage from "./pages/ReturnGiftsPage.jsx";
 import CustomPots from "./pages/CustomPots.jsx";
 
 function ScrollToTop() {
@@ -59,9 +62,12 @@ export default function App() {
         <Route path="/extras" element={<Navigate to="/shop/pots" replace />} />
         <Route path="/make" element={<Make />} />
         <Route path="/pots" element={<CustomPots />} />
+        <Route path="/return-gifts" element={<ReturnGiftsPage />} />
         <Route path="/about" element={<About />} />
         <Route path="/care" element={<Care />} />
         <Route path="/benefits" element={<Benefits />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/order" element={<OrderPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <CartDrawer />

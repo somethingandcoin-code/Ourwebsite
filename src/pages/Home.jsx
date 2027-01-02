@@ -5,6 +5,7 @@ import HowToOrder from "../components/home/HowToOrder.jsx";
 import InPerson from "../components/home/InPerson.jsx";
 import Shelves from "../components/home/Shelves.jsx";
 import PlantOne from "../components/home/PlantOne.jsx";
+import ReturnGifts from "../components/ReturnGifts.jsx";
 import Reveal from "../components/Reveal.jsx";
 import Footer from "../components/Footer.jsx";
 import TintPot from "../components/TintPot.jsx";
@@ -23,7 +24,7 @@ const DELIVERY = [
   ["Anywhere else", "Everything is sent as a DIY kit: pot, soil, plants and pieces, with a guide.", "care1", "The same pot, soil, succulent and crystals laid out, ready to plant"],
 ];
 
-/** What we are, what it looks like, what we sell, what we do with it, how it arrives, where to meet us, and how to order. In that order. */
+/** What we are, what it looks like, what we sell, what we do with it, how it arrives, where to meet us, gifts for guests, and how to order. In that order. */
 export default function Home() {
   const catalogue = useCatalogue();
   return (
@@ -77,6 +78,7 @@ export default function Home() {
       </section>
 
       <InPerson />
+      <ReturnGifts />
 
       <HowToOrder catalogue={catalogue} />
       <Footer />

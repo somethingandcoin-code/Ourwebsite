@@ -40,8 +40,8 @@ let last = { key: null, order: null };
  *   { status: "closed" }                        the customer closed the window
  *   { status: "error", error, fields, prices }  nothing was charged
  */
-export async function pay({ items, total, customer, onPaid }) {
-  const body = { items: items.map(({ id, color, quantity }) => ({ id, color, quantity })), total, customer };
+export async function pay({ items, total, customer, layout, onPaid }) {
+  const body = { items: items.map(({ id, color, quantity }) => ({ id, color, quantity })), total, customer, layout: layout?.split("?")[1] };
   const key = JSON.stringify(body);
   let order = last.key === key ? last.order : null;
   try {

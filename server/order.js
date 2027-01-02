@@ -1,5 +1,6 @@
 import { plants, sets } from "../src/data/products.js";
 import { checkCustomer } from "../src/lib/customer.js";
+import { deliveryFee } from "../src/lib/delivery.js";
 import { byName, livePrice, priced, stockKey, tidyName } from "../src/lib/pricing.js";
 
 export const GIFT_WRAP_FROM = 1500; // rupees, same as FREE_GIFT_THRESHOLD in CartContext
@@ -72,15 +73,17 @@ function pack(texts, glue) {
   return rows;
 }
 
-const ITEM_NOTES = 8; // the other 7 are the customer's
+const ITEM_NOTES = 7; // the other 8 are the customer's
 
 /**
  * What you see on the payment in the Razorpay dashboard. Razorpay allows 15 notes of 256 characters.
  * "items" is for people. "stock" is the same list for the billing app, read back by readOrder.
  */
-export function orderNotes(lines, customer, total) {
+export function orderNotes(lines, customer, { delivery, layout }) {
+  const total = lines.reduce((sum, l) => sum + l.paise, 0);
   const stock = pack(lines.map((l) => [l.listingId || `web:${l.id}`, l.quantity, l.paise / l.quantity, l.finish || ""].join("*")), "|");
-  const rows = pack(lines.map((l) => `${l.quantity} x ${l.name}${l.finish ? ` (${l.finish})` : ""} @ Rs ${l.price}`.slice(0, 200)), "; ");
+  const list = lines.map((l) => `${l.quantity} x ${l.name}${l.finish ? ` (${l.finish})` : ""} @ Rs ${l.price}`.slice(0, 200));
+  const rows = pack(delivery ? [...list, `Delivery @ Rs ${delivery}`] : list, "; ");
   const room = ITEM_NOTES - stock.length;
   if (room < 1) throw new OrderError("That's a big order. Please send it to us on WhatsApp.");
   if (rows.length > room) rows.splice(room - 1, Infinity, `${lines.length} products in all. See the bill for the full list.`);
@@ -94,6 +97,7 @@ export function orderNotes(lines, customer, total) {
     address: customer.address,
     city: `${customer.city} ${customer.pin}`,
     ...(customer.note && { note: customer.note }),
+    ...(layout && { layout }),
     gift_wrap: total >= GIFT_WRAP_FROM * 100 ? "Yes, complimentary" : "No",
   };
 }
@@ -103,22 +107,31 @@ export function readOrder(order, paymentId) {
   const notes = order.notes || {};
   const stock = Object.keys(notes).filter((k) => /^stock(_\d)?$/.test(k)).sort().map((k) => notes[k]).join("|");
   if (!stock) return null;
+  const items = stock.split("|").map((row) => {
+    const [ref, qty, paise, finish] = row.split("*");
+    const web = ref.startsWith("web:");
+    return {
+      productId: web ? null : ref,
+      name: (web && curated.get(ref.slice(4))?.name) || "Removed from billing",
+      finish: finish || null,
+      qty: Number(qty),
+      price: Number(paise) / 100,
+    };
+  });
+  const goods = items.reduce((sum, i) => sum + Math.round(i.price * 100) * i.qty, 0);
   return {
     orderNumber: order.receipt,
     razorpayOrderId: order.id,
     razorpayPaymentId: paymentId,
     customer: { name: notes.name, phone: notes.phone, email: notes.email, address: notes.address, city: notes.city, note: notes.note },
     giftWrap: /^yes/i.test(notes.gift_wrap),
-    items: stock.split("|").map((row) => {
-      const [ref, qty, paise, finish] = row.split("*");
-      const web = ref.startsWith("web:");
-      return {
-        productId: web ? null : ref,
-        name: (web && curated.get(ref.slice(4))?.name) || "Removed from billing",
-        finish: finish || null,
-        qty: Number(qty),
-        price: Number(paise) / 100,
-      };
-    }),
+    delivery: Math.max(0, (order.amount || goods) - goods) / 100, // whatever was paid on top of the goods
+    layout: notes.layout || null,
+    items,
   };
 }
+
+/** How a pot was arranged on "Make your own". Left out if it isn't one of our links or won't fit in a note. */
+export const readLayout = (text) => (typeof text === "string" && text.length <= 250 && /^[\w=&%+.-]+$/.test(text) ? text : null);
+/** Delivery for this address, in rupees. */
+export const readDelivery = (lines, customer) => deliveryFee(customer.pin, lines.reduce((sum, l) => sum + l.paise, 0) / 100);

@@ -4,7 +4,7 @@ import { whatsapp, EMAIL } from "../lib/links.js";
 
 const LINKS = [
   ["/shop", "Succulents"], ["/shop/pots", "Pots"], ["/shop/miniatures", "Miniatures"], ...(SETS_IN_MENU ? [["/sets", "Sets"]] : []), ["/make", "Make your own"],
-  ["/pots", "Custom pots"], ["/about", "About"], ["/care", "Care"], ["/benefits", "Benefits"],
+  ["/pots", "Custom pots"], ["/return-gifts", "Return gifts"], ["/about", "About"], ["/care", "Care"], ["/benefits", "Benefits"],
 ];
 
 export default function Footer() {

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { formatINR } from "../../context/CartContext.jsx";
+import { deliveryFee } from "../../lib/delivery.js";
 import { whatsapp } from "../../lib/links.js";
 import { parts } from "../../lib/make.js";
 import { slugOf } from "../../lib/size.js";
@@ -23,6 +24,7 @@ function fill(catalogue) {
   });
 }
 
+const PIN = "560038"; // the made-up order goes to Indiranagar
 const late = (i) => ({ transitionDelay: `${350 + i * 220}ms` });
 
 function Bag({ pieces, total }) {
@@ -49,7 +51,7 @@ function Bag({ pieces, total }) {
 function Address() {
   return (
     <div className="grid w-full gap-4">
-      {[["Full name", "Ananya Rao"], ["Address", "Indiranagar, Bengaluru"], ["Gift message", "Happy birthday, Amma"]].map(([label, value], i) => (
+      {[["Full name", "Ananya Rao"], ["Address", `Indiranagar, Bengaluru ${PIN}`], ["Gift message", "Happy birthday, Amma"]].map(([label, value], i) => (
         <div key={label}>
           <p className="text-sm text-mute">{label}</p>
           <p className="mt-1.5 flex h-12 items-center rounded-panel bg-stage px-3.5"><span className="step-piece truncate" style={late(i)}>{value}</span></p>
@@ -59,31 +61,36 @@ function Address() {
   );
 }
 
-function Chat({ pieces, total }) {
+function Pay({ total }) {
+  const fee = total == null ? null : deliveryFee(PIN, total);
+  const rows = total == null ? [] : [["Subtotal", formatINR(total)], ["Delivery", fee ? formatINR(fee) : "Free"]];
   return (
-    <div className="flex w-full flex-col gap-3">
-      <div className="step-piece ml-auto max-w-[88%] rounded-[18px] rounded-br-md bg-forest px-4 py-3 text-white" style={late(0)}>
-        <p>Hi Something &amp; Co! I'd like to order:</p>
-        <ul className="mt-2 text-white/80">
-          {pieces.map(({ slug, name }) => <li key={slug} className="pl-3 -indent-3">• {name}{"\u00a0×\u00a01"}</li>)}
-        </ul>
-        {total != null && <p className="mt-2 tnum">Subtotal: {formatINR(total)}</p>}
-      </div>
-      <div className="step-piece mr-auto max-w-[82%] rounded-[18px] rounded-bl-md bg-stage px-4 py-3" style={late(3)}>
-        All three are in stock. When would you like them?
-      </div>
+    <div className="w-full">
+      <ul className="grid gap-2">
+        {["UPI", "Card", "Net banking"].map((way, i) => (
+          <li key={way} className={`step-piece flex h-11 items-center gap-3 rounded-panel px-3.5 ${i ? "bg-stage" : "bg-white ring-[1.5px] ring-inset ring-forest"}`} style={late(i)}>
+            <span className={`h-4 w-4 rounded-full ${i ? "ring-[1.5px] ring-inset ring-mute/40" : "border-[5px] border-forest"}`} />{way}
+          </li>
+        ))}
+      </ul>
+      {rows.length > 0 && (
+        <div className="step-piece mt-4" style={late(3)}>
+          {rows.map(([what, much]) => <p key={what} className="flex justify-between py-0.5 text-mute"><span>{what}</span><span className="tnum">{much}</span></p>)}
+        </div>
+      )}
+      <p className="step-piece mt-3 grid h-12 place-items-center rounded-[14px] bg-forest font-medium text-white tnum" style={late(4)}>Pay{total != null && ` ${formatINR(total + fee)}`}</p>
     </div>
   );
 }
 
-/** How an order goes, shown with the bag, the form and the message people will meet. */
+/** How an order goes, shown with the bag, the form and the payment people will meet. */
 export default function HowToOrder({ catalogue }) {
   const pieces = useMemo(() => fill(catalogue), [catalogue]);
   const total = pieces.every((p) => p.price != null) ? pieces.reduce((sum, p) => sum + p.price, 0) : null;
   const steps = [
     ["Fill your bag", "Take plants, pots and miniatures off the shelves, or plant a pot of your own.", <Bag pieces={pieces} total={total} />],
     ["Tell us where it goes", "Add the address, and a gift message if it's for someone else.", <Address />],
-    ["Confirm on WhatsApp", "Your order is written for you, so just press send. We reply to confirm stock and delivery.", <Chat pieces={pieces} total={total} />],
+    ["Pay online", "By UPI, card or net banking. Your order reaches us straight away, and we message you to arrange delivery.", <Pay total={total} />],
   ];
   return (
     <section className="section">

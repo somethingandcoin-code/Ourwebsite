@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { loadStock, OrderError, orderNotes, priceLines, readCustomer } from "../server/order.js";
+import { loadStock, OrderError, orderNotes, priceLines, readCustomer, readDelivery, readLayout } from "../server/order.js";
 import { isReady, keyId, razorpay } from "../server/razorpay.js";
 
 const LETTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // no 0/O or 1/I to misread
@@ -20,13 +20,14 @@ export async function POST(request) {
   try {
     const body = await request.json().catch(() => ({}));
     const customer = readCustomer(body?.customer);
-    if (!isReady()) throw new OrderError("Online payment isn't switched on yet. Please order on WhatsApp.", { status: 503 });
+    if (!isReady()) throw new OrderError("Online payment isn't switched on yet. Please message us to order.", { status: 503 });
 
     const lines = priceLines(body.items, await loadStock());
-    const amount = lines.reduce((sum, l) => sum + l.paise, 0);
+    const delivery = readDelivery(lines, customer);
+    const amount = lines.reduce((sum, l) => sum + l.paise, 0) + delivery * 100;
     // Never charge more or less than the total the customer was looking at.
     if (amount !== Math.round(Number(body.total) * 100)) {
-      throw new OrderError("A price has changed since you added it. Your bag now shows the new total.", {
+      throw new OrderError("A price has changed since you added it. Please check the new total, then pay.", {
         status: 409,
         prices: lines.map(({ id, price }) => ({ id, price })),
       });
@@ -36,7 +37,7 @@ export async function POST(request) {
       amount,
       currency: "INR",
       receipt: orderNumber(),
-      notes: orderNotes(lines, customer, amount),
+      notes: orderNotes(lines, customer, { delivery, layout: readLayout(body.layout) }),
       payment: {
         capture: "automatic",
         capture_options: { automatic_expiry_period: 30, manual_expiry_period: 7200, refund_speed: "normal" },
@@ -46,6 +47,6 @@ export async function POST(request) {
   } catch (err) {
     if (err instanceof OrderError) return Response.json({ error: err.message, ...err.extra }, { status: err.status });
     console.error("checkout", err.message);
-    return Response.json({ error: "We couldn't start the payment. Please try again, or order on WhatsApp." }, { status: 502 });
+    return Response.json({ error: "We couldn't start the payment. Please try again, or message us." }, { status: 502 });
   }
 }

@@ -38,14 +38,14 @@ const call = async (fn, body) => {
   const res = await fn(new Request("http://x", { method: "POST", body: JSON.stringify(body) }));
   return { status: res.status, ...(await res.json()) };
 };
-const buy = (items, total, who = customer) => call(checkout, { items, total, customer: who });
+const buy = (items, total, who = customer, layout) => call(checkout, { items, total, customer: who, layout });
 
 test("charges the live price, in paise", async () => {
-  const r = await buy([{ id: "donkey-tail", quantity: 2 }, { id: "b2", quantity: 1 }], 647.5);
+  const r = await buy([{ id: "donkey-tail", quantity: 2 }, { id: "b2", quantity: 1 }], 746.5);
   assert.equal(r.status, 200);
-  assert.equal(r.amount, 64750);
+  assert.equal(r.amount, 74650); // 647.50 and 99 for delivery in Bengaluru
   assert.match(r.number, /^SC-\d{6}-\w{5}$/);
-  assert.equal(sent[0].body.notes.items, "2 x Donkey Tail @ Rs 249; 1 x Moon Cactus @ Rs 149.5");
+  assert.equal(sent[0].body.notes.items, "2 x Donkey Tail @ Rs 249; 1 x Moon Cactus @ Rs 149.5; Delivery @ Rs 99");
   assert.equal(sent[0].body.notes.phone, "9876543210");
   assert.ok(!JSON.stringify(r).includes(SECRET));
 });
@@ -114,12 +114,13 @@ const notify = async (event, { secret = HOOK, payload = { order: { entity: order
 const toBilling = () => sent.filter((s) => s.url === "https://billing.test/api/website-orders");
 
 test("sends a paid order to billing, exactly as it was charged", async () => {
-  await buy([{ id: "donkey-tail", quantity: 2 }, { id: "b2", quantity: 1 }, { id: "jade-succulent", quantity: 1 }], 1146.5);
-  order.notes = sent[0].body.notes;
+  await buy([{ id: "donkey-tail", quantity: 2 }, { id: "b2", quantity: 1 }, { id: "jade-succulent", quantity: 1 }], 1245.5);
+  Object.assign(order, { notes: sent[0].body.notes, amount: sent[0].body.amount });
   assert.equal(await notify("order.paid"), 200);
   const [{ body, auth }] = toBilling();
   assert.equal(auth, "Bearer shared");
   assert.equal(body.test, true);
+  assert.deepEqual([body.delivery, body.layout], [99, null]);
   assert.deepEqual(body.items, [
     { productId: "a1", name: "Removed from billing", finish: null, qty: 2, price: 249 },
     { productId: "b2", name: "Removed from billing", finish: null, qty: 1, price: 149.5 },
@@ -181,4 +182,30 @@ test("the WhatsApp message carries the order and the address", async () => {
   assert.match(text, /Test Person\n12 Test Street, Indiranagar\nBengaluru 560038\nPhone: 9876543210/);
   assert.doesNotMatch(text, /Arranged/);
   assert.match(orderMessage([], 0, customer, ["https://x/make?pot=1"]), /Arranged like this:\nhttps:\/\/x\/make\?pot=1/);
+});
+
+test("delivery depends on the PIN code and the size of the order", async () => {
+  const one = [{ id: "donkey-tail", quantity: 1 }];
+  const away = { ...customer, city: "Mumbai", pin: "400 001" };
+  assert.equal((await buy(one, 249)).status, 409); // left out the delivery
+  assert.equal((await buy(one, 348)).amount, 34800);
+  assert.equal((await buy(one, 348, away)).status, 409); // the Bengaluru price for a Mumbai address
+  assert.equal((await buy(one, 398, away)).amount, 39800);
+  stock.push({ id: "e5", name: "Big Pot", price: 1999, quantity: 1 }, { id: "f6", name: "Bigger Pot", price: 2000, quantity: 1 });
+  assert.equal((await buy([{ id: "e5", quantity: 1 }], 2148, away)).amount, 214800);
+  assert.equal((await buy([{ id: "f6", quantity: 1 }], 2000, away)).amount, 200000);
+  assert.ok(!sent.at(-1).body.notes.items.includes("Delivery"));
+});
+
+test("an arranged pot reaches billing, anything else in its place doesn't", async () => {
+  const layout = "pot=p1&plants=a1.-46.-10+b2.44.10&mini=m1.6.80";
+  await buy([{ id: "donkey-tail", quantity: 1 }], 348, customer, layout);
+  Object.assign(order, { notes: sent[0].body.notes, amount: 34800 });
+  await notify("order.paid");
+  assert.equal(toBilling()[0].body.layout, layout);
+  for (const bad of ["javascript:alert(1)", "x".repeat(251), { a: 1 }, '"><b>']) {
+    sent = [];
+    await buy([{ id: "donkey-tail", quantity: 1 }], 348, customer, bad);
+    assert.equal(sent[0].body.notes.layout, undefined);
+  }
 });

@@ -17,6 +17,7 @@ const SHOP = [
 ];
 const MORE = [
   { to: "/pots", label: "Custom pots", note: "3D printed to your idea" },
+  { to: "/return-gifts", label: "Return gifts", note: "Made for your guests" },
   { to: "/care", label: "Care", note: "Light, water and first days" },
   { to: "/benefits", label: "Benefits", note: "Why keep a plant at all" },
   { to: "/about", label: "About", note: "Who we are" },
