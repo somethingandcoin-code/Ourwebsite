@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { formatINR } from "../../context/CartContext.jsx";
-import { deliveryFee } from "../../lib/delivery.js";
+import { deliveryFee, FREE_DELIVERY_FROM } from "../../lib/delivery.js";
 import { whatsapp } from "../../lib/links.js";
 import { parts } from "../../lib/make.js";
 import { slugOf } from "../../lib/size.js";
@@ -89,7 +89,7 @@ export default function HowToOrder({ catalogue }) {
   const total = pieces.every((p) => p.price != null) ? pieces.reduce((sum, p) => sum + p.price, 0) : null;
   const steps = [
     ["Fill your bag", "Take plants, pots and miniatures off the shelves, or plant a pot of your own.", <Bag pieces={pieces} total={total} />],
-    ["Tell us where it goes", "Add the address, and a gift message if it's for someone else.", <Address />],
+    ["Tell us where it goes", `Add the address, and a gift message if it's for someone else. Delivery is free from ${formatINR(FREE_DELIVERY_FROM)}.`, <Address />],
     ["Pay online", "By UPI, card or net banking. Your order reaches us straight away, and we message you to arrange delivery.", <Pay total={total} />],
   ];
   return (

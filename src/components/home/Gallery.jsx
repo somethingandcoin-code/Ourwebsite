@@ -93,7 +93,7 @@ export default function Gallery() {
         <Reveal className="grid gap-5 lg:grid-cols-2 lg:items-end">
           <h2 className="title-xl max-w-[12ch]">Little gardens we've made.</h2>
           <div className="lg:justify-self-end">
-            <p className="lede max-w-[42ch]">Bowls, cups, trays and boxes, planted with our succulents and miniatures. Choose one for a closer look.</p>
+            <p className="lede max-w-[42ch]">We've planted a lake with a lily pad, a houseboat on the backwaters and a pot with a working lamp. Choose a photo for a closer look.</p>
             <div className="mt-6 flex items-center gap-2">
               <Link to="/make" className="btn btn-primary">Make one of your own</Link>
               {mouse && (

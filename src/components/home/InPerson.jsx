@@ -24,7 +24,7 @@ export default function InPerson() {
       <div className="wrap">
         <Reveal className="grid gap-5 lg:grid-cols-2 lg:items-end">
           <h2 className="title-xl max-w-[12ch]">Meet us in person.</h2>
-          <p className="lede max-w-[42ch] lg:justify-self-end">We also set up stalls and run planting workshops. Tell us the place and the date, and we'll take it from there.</p>
+          <p className="lede max-w-[42ch] lg:justify-self-end">Invite our stall to your event, or plan a planting workshop for children. Send us the place and the date to start.</p>
         </Reveal>
         <div className="mt-12 grid gap-3 lg:mt-16 lg:grid-cols-2 lg:gap-5">
           {WAYS.map(({ title, text, ask, message, photo, at, alt }) => (

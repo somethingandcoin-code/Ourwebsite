@@ -4,7 +4,7 @@ import Reveal from "../components/Reveal.jsx";
 import { whatsapp } from "../lib/links.js";
 
 const STEPS = [
-  ["Unpack", "Lay everything out on a tray or newspaper: pot, mesh, soil, plant and crystals.", "care1", "A pot, mesh, soil, a succulent and crystals laid out on a table"],
+  ["Unpack", "Lay out the pot, mesh, soil, plant and crystals, and check that nothing is missing.", "care1", "A pot, mesh, soil, a succulent and crystals laid out on a table"],
   ["Prep the pot", "Mesh at the base for drainage, then a layer of soil. Leave room at the top.", "care2", "Soil being scooped into a terracotta pot over mesh"],
   ["Settle the plant", "Loosen the roots, centre the plant and fill around it. Keep the leaves above the soil.", "care3", "Hands lowering a succulent into a pot"],
   ["Finish and place", "Add the crystals and find a bright spot. Wait a day before the first light water.", "care4", "A planted succulent on a bright windowsill"],
@@ -28,7 +28,7 @@ export default function Care() {
       <section className="page-top pb-[clamp(72px,9vw,144px)]">
         <div className="wrap">
           <h1 className="title-xl max-w-[13ch]">From box to windowsill.</h1>
-          <p className="lede mt-6 max-w-[40ch]">Four steps, about fifteen minutes, and no green thumb required.</p>
+          <p className="lede mt-6 max-w-[40ch]">Planting a kit takes four steps and about fifteen minutes. Put some newspaper down first.</p>
           <ol className="mt-14 grid grid-cols-1 gap-x-5 gap-y-12 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
             {STEPS.map(([t, d, img, alt], i) => (
               <li key={t}>

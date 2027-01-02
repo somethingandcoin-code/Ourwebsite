@@ -3,16 +3,16 @@ import Footer from "../components/Footer.jsx";
 import Reveal from "../components/Reveal.jsx";
 
 const REASONS = [
-  ["A quieter mind", "Succulents ask for little and give a steady sense of care. A small ritual that pulls you out of the scroll."],
-  ["Room for one anywhere", "They thrive in pots that fit a windowsill or a monitor ledge. Big presence, tiny footprint."],
-  ["Happy to wait", "Busy week? They'll hold on. Water when dry, give them light, and they keep their shape."],
-  ["A gentler workday", "Something to look at between meetings, and a reminder that slow growth still counts."],
-  ["Softer than a screen", "Real texture and colour break up white walls and make deep work feel more human."],
-  ["A gift that lasts", "Flowers fade in days. A succulent becomes part of someone's routine."],
+  ["It waits for you", "Water it only when the soil is fully dry. That's about once a week in summer, and every 3 to 4 weeks in winter."],
+  ["It fits almost anywhere", "Our succulents grow in pots about 2 inches wide. All they need is a bright spot."],
+  ["It tells you what's wrong", "Wrinkled leaves mean it's thirsty. Mushy leaves mean too much water. You can learn the signs in a minute."],
+  ["It's nice to look at", "Between meetings, or while the kettle boils, there's something green on the sill and sometimes a new leaf."],
+  ["Each one looks different", "Some are striped, some trail over the edge of the pot, and some turn pink at the tips."],
+  ["It outlasts a bouquet", "Cut flowers fade in days. A succulent can sit on the same sill for years."],
 ];
 const PLACES = [
-  ["At home", "Brightens an entryway or a kitchen corner, and teaches kids a simple care habit.", "sill", "A blue echeveria on a sunlit stone windowsill"],
-  ["At work", "Makes a shared desk yours, survives the weekend, and suits a welcome kit.", "desk", "A gasteria in a terracotta pot on an oak desk"],
+  ["At home", "A kitchen sill or a bright spot by the door is enough. Watering it is a job a child can do.", "sill", "A blue echeveria on a sunlit stone windowsill"],
+  ["At work", "It sits beside your monitor and copes with a weekend alone. It also makes a good welcome for someone new.", "desk", "A gasteria in a terracotta pot on an oak desk"],
 ];
 
 export default function Benefits() {
@@ -20,8 +20,8 @@ export default function Benefits() {
     <main>
       <section className="page-top">
         <div className="wrap">
-          <h1 className="title-xl max-w-[15ch]">Small plant, different room.</h1>
-          <p className="lede mt-6 max-w-[42ch]">You don't need a garden to feel a little more alive at home. One good succulent is enough to start.</p>
+          <h1 className="title-xl max-w-[15ch]">Start with one small plant.</h1>
+          <p className="lede mt-6 max-w-[42ch]">A succulent takes up less room than a coffee cup, and it won't mind if you have a busy week.</p>
           <div className="mt-14 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:mt-20">
             {PLACES.map(([t, d, img, alt]) => (
               <figure key={t}>

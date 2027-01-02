@@ -42,7 +42,7 @@ export default function Shelves({ catalogue }) {
       <div className="wrap">
         <Reveal className="grid gap-5 lg:grid-cols-2 lg:items-end">
           <h2 className="title-xl max-w-[12ch]">Three shelves to shop from.</h2>
-          <p className="lede max-w-[42ch] lg:justify-self-end">Buy one thing on its own, or put them together and we'll plant it for you.</p>
+          <p className="lede max-w-[42ch] lg:justify-self-end">Buy one piece on its own, or choose a few to go together. In Bengaluru, we plant them for you.</p>
         </Reveal>
         <ul className="mt-12 grid gap-x-5 gap-y-10 md:grid-cols-3 lg:mt-16">
           {SHELVES.map(({ kind, to, name, wall, top, line, things }) => {

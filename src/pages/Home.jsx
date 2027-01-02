@@ -20,7 +20,7 @@ const POTS = [
 
 /** Where it goes, what arrives there, and a picture of it. */
 const DELIVERY = [
-  ["In Bengaluru", "Sets arrive planted and ready to give. DIY kits too, if they'd enjoy making it.", "care4", "A succulent planted in a terracotta pot on a sunny sill"],
+  ["In Bengaluru", "It arrives planted and ready to give. Choose a DIY kit instead if they'd enjoy making it.", "care4", "A succulent planted in a terracotta pot on a sunny sill"],
   ["Anywhere else", "Everything is sent as a DIY kit: pot, soil, plants and pieces, with a guide.", "care1", "The same pot, soil, succulent and crystals laid out, ready to plant"],
 ];
 
@@ -38,7 +38,7 @@ export default function Home() {
         <div className="wrap grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-20">
           <Reveal className="lg:order-last">
             <h2 className="title-xl">Delivered planted, or as a kit.</h2>
-            <p className="lede mt-6 max-w-[38ch] !text-white/75">It depends on where it's going. A finished pot travels well across Bengaluru. For longer trips, we pack the pieces and you do the planting.</p>
+            <p className="lede mt-6 max-w-[38ch] !text-white/75">A finished pot travels well across the city. For longer trips we pack the pieces and you do the planting, which takes about fifteen minutes.</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
               <Link to="/sets" className="btn btn-light">See kits and sets</Link>
               <Link to="/care" className="link py-2">How to plant a kit</Link>

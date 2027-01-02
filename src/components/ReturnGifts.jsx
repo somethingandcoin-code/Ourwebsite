@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import Reveal from "./Reveal.jsx";
 
 export const GIFT_PARTS = [
-  ["Charms", "Small 3D printed pieces to match the day: a name, a hobby, a theme.", "charm"],
+  ["Charms", "Small 3D printed pieces to match the day, like a name or a tiny scooter.", "charm"],
   ["Stickers", "Your own design, on the pot or the set.", "sticker"],
   ["Your message", "In your own words, with every pot or set.", "message"],
 ];

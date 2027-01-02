@@ -7,16 +7,16 @@ import { plants } from "../data/products.js";
 
 /** The story, told by a shelf that fills up as you scroll. */
 const CHAPTERS = [
-  { title: "It started with one.", body: "A single succulent on a windowsill. No business plan, just a feeling.", show: ["hercules-echeveria"], max: 25 },
-  { title: "Then a few more.", body: "Then an obsession with finding the most beautiful, unusual and quietly joyful plants in Bengaluru.", show: ["hercules-echeveria", "california-sunset", "zebra-haworthia", "donkey-tail"], max: 18 },
-  { title: "Then we gave them away.", body: "They're alive, they grow, they ask something of you. No other gift felt quite like it.", show: ["california-sunset", "white-fox-aloe"], max: 22 },
-  { title: "Now it's a whole shelf.", body: "Every one chosen because it's genuinely beautiful, and potted to feel like it was meant for someone.", show: plants.filter((p) => p.inLineUp).map((p) => p.id), max: 14 },
+  { title: "It started with one.", body: "A single succulent on a windowsill. Nobody was planning a shop.", show: ["hercules-echeveria"], max: 25 },
+  { title: "Then a few more.", body: "Soon we were looking all over Bengaluru for unusual ones, like a striped haworthia, a trailing donkey's tail and a rosette in sunset colours.", show: ["hercules-echeveria", "california-sunset", "zebra-haworthia", "donkey-tail"], max: 18 },
+  { title: "Then we gave them away.", body: "A plant is still growing long after the wrapping is gone. Nothing else we gave did that.", show: ["california-sunset", "white-fox-aloe"], max: 22 },
+  { title: "Now it's a whole shelf.", body: "We choose each plant ourselves and pot it by hand, for you to keep or to give.", show: plants.filter((p) => p.inLineUp).map((p) => p.id), max: 14 },
 ];
 
 const VALUES = [
-  ["Thoughtful", "Every product is chosen, arranged and packed with intent. Nothing is here by accident."],
-  ["Handmade", "Every plant is potted by hand, and our kits let you do it yourself. Making something feels different from buying something."],
-  ["Joyful", "We take plants seriously. Everything else, a little less so. Life's too short for dull gifting."],
+  ["We choose everything ourselves", "Every plant, pot and miniature on the shelves is one we picked."],
+  ["We pot by hand", "If you'd rather do that part, a DIY kit has the pot, soil, plants and pieces, with a guide to planting them."],
+  ["We help you choose", "Tell us who it's for and how much light they have. We're on WhatsApp, and usually reply within a few hours."],
 ];
 
 function Shelf() {
@@ -94,9 +94,9 @@ export default function About() {
       <section data-nav="dark" className="bg-forest text-white">
         <div className="wrap section grid gap-12 lg:grid-cols-2 lg:items-center lg:gap-20">
           <Reveal>
-            <h2 className="title-xl max-w-[11ch]">Gift-ready, not just <span className="whitespace-nowrap">gift-wrapped.</span></h2>
+            <h2 className="title-xl max-w-[11ch]">Potted and ready to give.</h2>
             <p className="lede mt-6 max-w-[40ch] !text-white/75">
-              Something to nurture over time, and feel proud to give. That's still what we do.
+              In Bengaluru your plant arrives already potted. Add a gift message at checkout and we'll send it along.
             </p>
             <Link to="/shop" className="btn btn-light mt-8">See the succulents</Link>
           </Reveal>

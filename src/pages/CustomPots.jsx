@@ -28,7 +28,7 @@ const SIZES = [
 ];
 const STEPS = [
   ["Design it", "Set the shape, colour and size here, or send us a sketch, a photo or the measurements of an exact spot."],
-  ["Approve it", "We turn it into a 3D model and share a render with you. Nothing prints until you say yes."],
+  ["Approve it", "We turn it into a 3D model and send you a picture of how it will look."],
   ["We print it", "Your pot is printed once, to order, and packed ready to give."],
 ];
 
@@ -113,7 +113,7 @@ export default function CustomPots() {
 
       <section className="section">
         <div className="wrap grid gap-12 lg:grid-cols-2 lg:gap-20">
-          <Reveal><h2 className="title-xl max-w-[9ch] lg:sticky lg:top-32">From your idea to your shelf.</h2></Reveal>
+          <Reveal><h2 className="title-xl max-w-[9ch] lg:sticky lg:top-32">Nothing prints until you say yes.</h2></Reveal>
           <ol>
             {STEPS.map(([t, d], i) => (
               <li key={t} className="grid grid-cols-[48px_1fr] border-t border-line py-8 lg:py-10">
