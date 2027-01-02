@@ -30,6 +30,7 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState(loadInitial);
   const [isOpen, setIsOpen] = useState(false);
   const [justAdded, setJustAdded] = useState(null);
+  const [removed, setRemoved] = useState(null); // { item, at }: the last thing taken out, so it can go back
   const toastTimer = useRef(null);
 
   // Persist cart across reloads.
@@ -42,12 +43,12 @@ export function CartProvider({ children }) {
   }, [items]);
 
   const openCart = useCallback(() => setIsOpen(true), []);
-  const closeCart = useCallback(() => setIsOpen(false), []);
+  const closeCart = useCallback(() => { setIsOpen(false); setRemoved(null); }, []);
 
   const pingToast = useCallback((payload) => {
     setJustAdded(payload);
     if (toastTimer.current) clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setJustAdded(null), 2600);
+    toastTimer.current = setTimeout(() => setJustAdded(null), 5000);
   }, []);
 
   const addToCart = useCallback(
@@ -85,16 +86,22 @@ export function CartProvider({ children }) {
   );
 
   const removeFromCart = useCallback((key) => {
-    setItems((prev) => prev.filter((i) => i.key !== key));
-  }, []);
+    const at = items.findIndex((i) => i.key === key);
+    if (at < 0) return;
+    setRemoved({ item: items[at], at });
+    setItems(items.filter((i) => i.key !== key));
+  }, [items]);
+
+  const undoRemove = useCallback(() => {
+    if (!removed) return;
+    setItems((prev) => prev.some((i) => i.key === removed.item.key) ? prev : [...prev.slice(0, removed.at), removed.item, ...prev.slice(removed.at)]);
+    setRemoved(null);
+  }, [removed]);
 
   const updateQuantity = useCallback((key, quantity) => {
-    setItems((prev) =>
-      prev
-        .map((i) => (i.key === key ? { ...i, quantity } : i))
-        .filter((i) => i.quantity > 0)
-    );
-  }, []);
+    if (quantity <= 0) return removeFromCart(key);
+    setItems((prev) => prev.map((i) => (i.key === key ? { ...i, quantity } : i)));
+  }, [removeFromCart]);
 
   /** Brings saved prices up to date: [{ id, price }]. */
   const setPrices = useCallback((prices) => {
@@ -124,7 +131,9 @@ export function CartProvider({ children }) {
       openCart,
       closeCart,
       addToCart,
+      removed,
       removeFromCart,
+      undoRemove,
       updateQuantity,
       setPrices,
       clearCart,
@@ -138,7 +147,9 @@ export function CartProvider({ children }) {
       openCart,
       closeCart,
       addToCart,
+      removed,
       removeFromCart,
+      undoRemove,
       updateQuantity,
       setPrices,
       clearCart,

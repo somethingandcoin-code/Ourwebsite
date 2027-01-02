@@ -34,6 +34,25 @@ body {
   outline-offset: 3px;
 }
 
+/* Off screen until the keyboard reaches it */
+.skip-link {
+  position: fixed;
+  left: 20px;
+  top: 20px;
+  z-index: 100;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #fff;
+  color: #0c1714;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+main:focus {
+  outline: none;
+}
+
 @layer components {
   /* The one page grid. Nav, content and footer all share this edge. */
   .wrap {

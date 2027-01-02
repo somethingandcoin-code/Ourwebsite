@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useCart, formatINR, FREE_GIFT_THRESHOLD } from "../context/CartContext.jsx";
 import { FREE_DELIVERY_FROM } from "../lib/delivery.js";
@@ -14,17 +14,30 @@ function Next({ subtotal }) {
 }
 
 export default function CartDrawer() {
-  const { items, isOpen, closeCart, removeFromCart, updateQuantity, subtotal } = useCart();
+  const { items, isOpen, closeCart, removeFromCart, updateQuantity, subtotal, removed, undoRemove } = useCart();
+  const box = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e) => e.key === "Escape" && closeCart();
+    const from = document.activeElement; // the button that opened the bag gets focus back
+    box.current.querySelector("button").focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") return closeCart();
+      if (e.key !== "Tab") return;
+      // Tab goes round inside the bag and never to the page behind it
+      const all = [...box.current.querySelectorAll("a[href], button:not(:disabled), input")];
+      const edge = e.shiftKey ? all[0] : all.at(-1);
+      if (document.activeElement !== edge && box.current.contains(document.activeElement)) return;
+      e.preventDefault();
+      (e.shiftKey ? all.at(-1) : all[0]).focus();
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
+      if (from?.isConnected) from.focus({ preventScroll: true });
     };
   }, [isOpen, closeCart]);
 
@@ -32,11 +45,19 @@ export default function CartDrawer() {
 
   return (
     <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Your bag">
-      <button type="button" aria-label="Close bag" className="absolute inset-0 animate-fade-in bg-ink/30" onClick={closeCart} />
-      <aside className="absolute bottom-2 right-2 top-2 flex w-[calc(100%-16px)] max-w-[440px] animate-slide-in flex-col overflow-hidden rounded-media bg-white shadow-drawer">
+      <button type="button" tabIndex={-1} aria-label="Close bag" className="absolute inset-0 animate-fade-in bg-ink/30" onClick={closeCart} />
+      <aside ref={box} className="absolute bottom-2 right-2 top-2 flex w-[calc(100%-16px)] max-w-[440px] animate-slide-in flex-col overflow-hidden rounded-media bg-white shadow-drawer">
         <div className="flex items-center justify-between py-4 pl-6 pr-4">
           <h2 className="title-md">Your bag</h2>
-          <button type="button" onClick={closeCart} autoFocus className="grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-stage" aria-label="Close"><Close /></button>
+          <button type="button" onClick={closeCart} className="grid h-11 w-11 place-items-center rounded-lg transition-colors hover:bg-stage" aria-label="Close"><Close /></button>
+        </div>
+        <div role="status">
+          {removed && (
+            <p className="mx-6 mb-4 flex items-center justify-between gap-4 rounded-panel bg-stage pl-4 pr-1 text-[15px]">
+              <span className="min-w-0 truncate">{removed.item.name} removed</span>
+              <button type="button" onClick={undoRemove} className="h-11 shrink-0 rounded-lg px-3 font-medium underline underline-offset-4">Undo</button>
+            </p>
+          )}
         </div>
 
         {items.length === 0 ? (

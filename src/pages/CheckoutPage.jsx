@@ -61,7 +61,7 @@ export default function CheckoutPage() {
         <section className="page-top section min-h-[80svh]">
           <div className="wrap">
             <h1 className="title-xl">Your bag is empty.</h1>
-            <p className="lede mt-6">Pick a plant, a pot or a miniature, then come back here to pay.</p>
+            <p className="lede mt-6">Pick a plant, a pot or a miniature, then come back here to order.</p>
             <Link to="/shop" className="btn btn-primary mt-8">Browse the shop</Link>
           </div>
         </section>
@@ -90,6 +90,7 @@ export default function CheckoutPage() {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (canPay === false) return message();
     const ready = !busy && canPay && check();
     if (!ready) return;
     setBusy("Opening payment");
@@ -172,14 +173,11 @@ export default function CheckoutPage() {
               {fee > 0 && <p className="mt-2 text-[15px] text-mute">Add <span className="text-ink tnum">{formatINR(FREE_DELIVERY_FROM - subtotal)}</span> more for free delivery.</p>}
 
               <p role="alert" className={error ? "mt-5 text-[15px] text-[#A3341F]" : ""}>{error?.text}</p>
-              <button type="submit" disabled={!!busy || !canPay} className="btn btn-primary mt-6 w-full disabled:opacity-50">
-                {busy ? `${busy}…` : <>Pay <span className="tnum">{formatINR(total)}</span></>}
+              <button type="submit" disabled={!!busy || canPay === null} className="btn btn-primary mt-6 w-full disabled:opacity-50">
+                {busy ? `${busy}…` : canPay === false ? <><WhatsApp /> Order on WhatsApp</> : <>Pay <span className="tnum">{formatINR(total)}</span></>}
               </button>
               {canPay === false ? (
-                <div className="mt-4 rounded-panel bg-stage p-4 text-[15px]" role="status">
-                  <p>Online payment isn't switched on yet.</p>
-                  <button type="button" onClick={message} className="mt-1 flex min-h-11 items-center gap-2.5 text-left"><span className="shrink-0"><WhatsApp /></span><span className="link">Order on WhatsApp instead</span></button>
-                </div>
+                <p className="mt-3 text-balance text-center text-sm text-mute" role="status">Opens WhatsApp with your order filled in. We reply there to arrange payment and delivery.</p>
               ) : (
                 <p className="mt-3 text-center text-sm text-mute">UPI, cards and net banking. Secure payment by Razorpay.</p>
               )}

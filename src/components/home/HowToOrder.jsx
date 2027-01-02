@@ -1,10 +1,12 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatINR } from "../../context/CartContext.jsx";
 import { deliveryFee, FREE_DELIVERY_FROM } from "../../lib/delivery.js";
 import { whatsapp } from "../../lib/links.js";
 import { parts } from "../../lib/make.js";
+import { paymentReady } from "../../lib/pay.js";
 import { slugOf } from "../../lib/size.js";
+import { WhatsApp } from "../Icons.jsx";
 import Reveal from "../Reveal.jsx";
 
 // One order, followed through all three pictures. Each piece has a stand-in for when it sells out.
@@ -83,14 +85,31 @@ function Pay({ total }) {
   );
 }
 
+/** What happens instead while online payment is off. */
+function Send({ pieces }) {
+  return (
+    <div className="w-full">
+      <div className="step-piece rounded-panel bg-stage p-4" style={late(0)}>
+        <p>Hi Something &amp; Co! I'd like to order:</p>
+        <ul className="mt-3 grid gap-1.5">{pieces.map(({ slug, name }) => <li key={slug}>1 × {name}</li>)}</ul>
+        <p className="mt-3 text-mute">Indiranagar, Bengaluru {PIN}</p>
+      </div>
+      <p className="step-piece mt-3 flex h-12 items-center justify-center gap-2.5 rounded-[14px] bg-forest font-medium text-white" style={late(2)}><WhatsApp /> Order on WhatsApp</p>
+    </div>
+  );
+}
+
 /** How an order goes, shown with the bag, the form and the payment people will meet. */
 export default function HowToOrder({ catalogue }) {
   const pieces = useMemo(() => fill(catalogue), [catalogue]);
+  const [online, setOnline] = useState(true);
+  useEffect(() => { paymentReady().then(setOnline); }, []);
   const total = pieces.every((p) => p.price != null) ? pieces.reduce((sum, p) => sum + p.price, 0) : null;
   const steps = [
     ["Fill your bag", "Take plants, pots and miniatures off the shelves, or plant a pot of your own.", <Bag pieces={pieces} total={total} />],
     ["Tell us where it goes", `Add the address, and a gift message if it's for someone else. Delivery is free from ${formatINR(FREE_DELIVERY_FROM)}.`, <Address />],
-    ["Pay online", "By UPI, card or net banking. Your order reaches us straight away, and we message you to arrange delivery.", <Pay total={total} />],
+    online ? ["Pay online", "By UPI, card or net banking. Your order reaches us straight away, and we message you to arrange delivery.", <Pay total={total} />]
+      : ["Send it to us", "Your order opens in WhatsApp, ready to send. We reply there to arrange payment and delivery.", <Send pieces={pieces} />],
   ];
   return (
     <section className="section">
