@@ -29,6 +29,9 @@ export async function GET(request) {
 
 export async function POST(request) {
   if (!pictureReady()) return json({ error: "Finished pictures aren't switched on yet." }, 503);
+  // Each picture costs money, so other websites can't have their visitors make them
+  const from = request.headers.get("sec-fetch-site");
+  if (from && from !== "same-origin") return json({ error: "Please make the picture on our own page." }, 403);
   const body = await request.json().catch(() => null);
   const image = body?.image;
   // Only a JPEG of a sensible size, which is what the page sends
