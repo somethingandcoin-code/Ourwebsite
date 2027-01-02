@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import LightHero from "../components/ui/LightHero.jsx";
 import Gallery from "../components/home/Gallery.jsx";
+import HowToOrder from "../components/home/HowToOrder.jsx";
 import InPerson from "../components/home/InPerson.jsx";
 import Shelves from "../components/home/Shelves.jsx";
 import PlantOne from "../components/home/PlantOne.jsx";
@@ -8,7 +9,6 @@ import Reveal from "../components/Reveal.jsx";
 import Footer from "../components/Footer.jsx";
 import TintPot from "../components/TintPot.jsx";
 import { useCatalogue } from "../lib/useCatalogue.js";
-import { whatsapp } from "../lib/links.js";
 
 const POTS = [
   ["ribbed", "#0E3B32", 0.977, 100],
@@ -21,12 +21,6 @@ const POTS = [
 const DELIVERY = [
   ["In Bengaluru", "Sets arrive planted and ready to give. DIY kits too, if they'd enjoy making it.", "care4", "A succulent planted in a terracotta pot on a sunny sill"],
   ["Anywhere else", "Everything is sent as a DIY kit: pot, soil, plants and pieces, with a guide.", "care1", "The same pot, soil, succulent and crystals laid out, ready to plant"],
-];
-
-const ORDERING = [
-  ["Fill your bag", "Take plants, pots and miniatures off the shelves, or plant a pot of your own."],
-  ["Tell us where it goes", "Add the address, and a gift message if it's for someone else."],
-  ["Confirm on WhatsApp", "Send us the order there. A person in Bengaluru replies to confirm stock and delivery."],
 ];
 
 /** What we are, what it looks like, what we sell, what we do with it, how it arrives, where to meet us, and how to order. In that order. */
@@ -84,24 +78,7 @@ export default function Home() {
 
       <InPerson />
 
-      <section className="section">
-        <div className="wrap">
-          <Reveal><h2 className="title-xl">How to order.</h2></Reveal>
-          <ol className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-3 lg:gap-12">
-            {ORDERING.map(([t, d], i) => (
-              <li key={t} className="border-t border-line pt-6">
-                <span className="text-mute tnum">{i + 1}</span>
-                <h3 className="title-md mt-5">{t}</h3>
-                <p className="mt-2 max-w-[36ch] text-mute">{d}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Link to="/shop" className="btn btn-primary">Start shopping</Link>
-            <a href={whatsapp("Hi Something & Co! I have a question.")} target="_blank" rel="noopener noreferrer" className="link py-2">Ask us something first</a>
-          </div>
-        </div>
-      </section>
+      <HowToOrder catalogue={catalogue} />
       <Footer />
     </main>
   );

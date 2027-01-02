@@ -505,6 +505,18 @@ body {
   opacity: 1;
   transform: none;
 }
+/* Home, how to order: each picture fills in once it is on screen */
+.step-piece {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.5s var(--ease-out);
+}
+.is-visible .step-piece {
+  opacity: 1;
+  transform: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
