@@ -13,7 +13,7 @@ function localApi() {
         Object.assign(process.env, env);
         res.setHeader('Content-Type', 'application/json');
         const name = req.url.split('?')[0].slice(1);
-        const mod = /^(checkout|verify|webhook|create)$/.test(name) && (await server.ssrLoadModule(`/api/${name}.js`));
+        const mod = /^(checkout|verify|webhook|create|stock)$/.test(name) && (await server.ssrLoadModule(`/api/${name}.js`));
         const handler = mod && mod[req.method];
         if (!handler) return res.writeHead(404).end('{}');
         const chunks = [];

@@ -14,16 +14,22 @@ export class OrderError extends Error {
   }
 }
 
-/** Every listing in the billing app, sold out ones included. */
-export async function loadStock() {
+async function products(columns) {
   const url = process.env.VITE_SUPABASE_URL;
   const key = process.env.VITE_SUPABASE_ANON_KEY;
-  const res = await fetch(`${url}/rest/v1/Product?select=id,name,price,quantity&order=name`, {
+  if (!url || !key) throw new Error("The stock database isn't connected");
+  const res = await fetch(`${url}/rest/v1/Product?select=${columns}&order=name`, {
     headers: { apikey: key, Authorization: `Bearer ${key}` },
   });
   if (!res.ok) throw new Error(`Stock lookup failed: ${res.status}`);
   return res.json();
 }
+
+/** Every listing in the billing app, sold out ones included. */
+export const loadStock = () => products("id,name,price,quantity");
+
+/** The same list with what the shelves show, and nothing customers don't need. */
+export const loadShelf = () => products("id,name,description,category,price,mrp,quantity,imagePath,widthIn,depthIn,heightIn");
 
 const curated = new Map([...plants, ...sets].map((p) => [p.id, p]));
 
